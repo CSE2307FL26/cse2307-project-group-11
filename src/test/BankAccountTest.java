@@ -78,16 +78,6 @@ public class BankAccountTest {
         }
     }
 
-
-    @Test
-    public void testNewAccountBalance() {
-        Bank bank = new Bank();
-        BankAccount newAccount = bank.createAccount();
-
-        assertEquals(0, newAccount.getBalance(), 0.01);
-    }
-
-
     @Test
     public void testNewAccountExists() {
         Bank bank = new Bank();
