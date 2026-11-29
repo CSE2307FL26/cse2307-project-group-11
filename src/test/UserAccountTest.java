@@ -52,4 +52,22 @@ public class UserAccountTest {
 
         assertEquals(0, bankAccount.getBalance(), 0.01);
     }
+
+    @Test
+    public void testAdminCanPromoteAnotherUser() {
+        UserAccount adminUser = new UserAccount("Account", true);
+        UserAccount promotedUser = new UserAccount("Account");
+        adminUser.promoteUser(promotedUser);
+        assertTrue(promotedUser.isAdmin());
+    }
+
+    @Test
+    public void testNonAdminCantPromoteAnotherUser() {
+        UserAccount nonAdminUser = new UserAccount("Account");
+        UserAccount promotedUser = new UserAccount("Account");
+        try {
+            nonAdminUser.promoteUser(promotedUser);
+            fail();
+        } catch (IllegalStateException _) {}
+    }
 }

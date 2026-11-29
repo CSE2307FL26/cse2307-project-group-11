@@ -32,6 +32,13 @@ public class UserAccount {
         return bankAccounts.get(index);
     }
 
+    public void promoteUser(UserAccount other) {
+        if(!this.isAdmin) {
+            throw new IllegalStateException("Calling user account is not an admin");
+        }
+        other.isAdmin = true;
+    }
+
     public boolean isAdmin() {
         return isAdmin;
     }
