@@ -44,6 +44,20 @@ public class BankTest {
         try {
             bank.createUserAccount("Account 1");
             fail();
-        } catch (IllegalStateException _) {}
+        } catch (IllegalStateException _) {
+        }
+    }
+    @Test
+    public void testInitialAccount() {
+        Bank bank = new Bank();
+        assertEquals(1, bank.getAccountCount());
+    }
+
+    @Test
+    public void testCreateAdditionalAccount() {
+        Bank bank = new Bank();
+        bank.createUserAccount("Account");
+
+        assertEquals(2, bank.getAccountCount());
     }
 }
