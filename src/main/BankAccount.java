@@ -15,7 +15,7 @@ public class BankAccount {
     public void deposit(double amount) {
         if (amount > 0) {
             this.balance += amount;
-            this.transactions.add(new Transaction("deposit",amount));
+            this.transactions.add(new Transaction("deposit", amount));
         } else {
             throw new IllegalArgumentException();
         }
@@ -42,4 +42,3 @@ public class BankAccount {
         return transactions;
     }
 }
-
