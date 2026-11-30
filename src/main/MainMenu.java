@@ -2,49 +2,58 @@ package main;
 
 import java.util.Scanner;
 
-/* 
-Core class of our program that handles the menu setup and general flow, 
-architecture has been adjusted from the original design to improve scalability/readability 
-and prevent overlap in admin/user state causing issues.
-
-The prompt of what to do, getting user input itself, and all logic handling input is now delegated to the Menu derived classes.
-The MainMenu now acts as an overarching state machine just handling the transition of states.
-*/
-
 public class MainMenu {
 
-    private final UserMenu userMenu;
-    private final AdminMenu adminMenu;
+    private static final int EXIT_SELECTION = 2;
+	private static final int MAX_SELECTION = 2;
+
+	private BankAccount userAccount;
+    private Scanner keyboardInput;
 
     public MainMenu() {
-        Bank bank = new Bank();
-        UserAccount userAccount = bank.createUserAccount("Base Account");
-        BankAccount bankAccount = userAccount.getAccount(0);
-        SharedMenuState state = new SharedMenuState(
-                new Scanner(System.in),
-                bank,
-                userAccount,
-                bankAccount);
-        this.adminMenu = new AdminMenu(state);
-        this.userMenu = new UserMenu(state, adminMenu);
+        this.userAccount = new BankAccount();
+        this.keyboardInput = new Scanner(System.in);
+    }
+
+    public void displayOptions() {
+        System.out.println("Welcome to the 237 Bank App!");
+        
+        System.out.println("1. Make a deposit");
+        System.out.println("2. Exit the app");
+
+    }
+
+    public int getUserSelection(int max) {
+        int selection = -1;
+        while(selection < 1 || selection > max) {
+            System.out.print("Please make a selection: ");
+            selection = keyboardInput.nextInt();
+        }
+        return selection;
+    }
+
+    public void processInput(int selection) {
+        switch (selection) {
+            case 1:
+                performDeposit();
+        }
+    }
+
+    public void performDeposit() {
+        double depositAmount = -1;
+        while(depositAmount < 0) {
+            System.out.print("How much would you like to deposit: ");
+            depositAmount = keyboardInput.nextInt();
+        }
+        userAccount.deposit(depositAmount);
     }
 
     public void run() {
-        Menu currentMenu = userMenu;
-        while (true) {
-            Menu.MenuAction action = currentMenu.runMenu();
-            switch (action) {
-                case EXIT_APP:
-                    return;
-                case ENTER_ADMIN:
-                    currentMenu = adminMenu;
-                    break;
-                case EXIT_ADMIN:
-                    currentMenu = userMenu;
-                    break;
-                case CONTINUE:
-                    break;
-            }
+        int selection = -1;
+        while(selection != EXIT_SELECTION) {
+            displayOptions();
+            selection = getUserSelection(MAX_SELECTION);
+            processInput(selection);
         }
     }
 
