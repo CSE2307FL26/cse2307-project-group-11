@@ -10,17 +10,18 @@ public class Bank {
         accounts.add(new UserAccount("Admin 1", true));
     }
 
-    public void createUserAccount(String accountName) {
+    public UserAccount createUserAccount(String accountName) {
         UserAccount newAccount = new UserAccount(accountName);
         if (!checkAccountNameUnique(accountName)) {
             throw new IllegalStateException(accountName + " already exists");
         }
         accounts.add(newAccount);
+        return newAccount;
     }
 
     private boolean checkAccountNameUnique(String accountName) {
         boolean accountNameUnique = true;
-        for(UserAccount account : accounts) {
+        for (UserAccount account : accounts) {
             if (account.getAccountName().equals(accountName)) {
                 accountNameUnique = false;
             }
@@ -34,12 +35,22 @@ public class Bank {
         }
         return accounts.get(index);
     }
+
     public ArrayList<UserAccount> getAllAccounts() {
         return accounts;
     }
 
     public int getAccountCount() {
         return accounts.size();
+    }
+
+    public UserAccount getAccountByName(String accountName) {
+        for (UserAccount account : accounts) {
+            if (account.getAccountName().equals(accountName)) {
+                return account;
+            }
+        }
+        return null;
     }
 
 }

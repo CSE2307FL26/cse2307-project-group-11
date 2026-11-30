@@ -17,10 +17,14 @@ public class MainMenu {
     private final AdminMenu adminMenu;
 
     public MainMenu() {
+        Bank bank = new Bank();
+        UserAccount userAccount = bank.createUserAccount("Base Account");
+        BankAccount bankAccount = userAccount.getAccount(0);
         SharedMenuState state = new SharedMenuState(
                 new Scanner(System.in),
-                new Bank(),
-                new BankAccount());
+                bank,
+                userAccount,
+                bankAccount);
         this.adminMenu = new AdminMenu(state);
         this.userMenu = new UserMenu(state, adminMenu);
     }

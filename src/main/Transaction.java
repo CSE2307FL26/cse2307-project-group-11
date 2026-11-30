@@ -25,7 +25,8 @@ public class Transaction {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Transaction other) {
-            return this.transactionAmount == other.getTransactionAmount() && this.transactionType.equals(other.getTransactionType());
+            return this.transactionAmount == other.getTransactionAmount()
+                    && this.transactionType.equals(other.getTransactionType());
         }
         return false;
     }

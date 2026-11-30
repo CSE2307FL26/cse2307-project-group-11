@@ -25,8 +25,8 @@ public class UserMenu extends Menu {
             retrieveBalance();
             return MenuAction.CONTINUE;
         });
-        addOption("Create an additional account", () -> {
-            performCreateAccount();
+        addOption("Create an additional bank account", () -> {
+            createBankAccount();
             return MenuAction.CONTINUE;
         });
         addOption("Login as administrator", () -> adminMenu.adminLogin()
@@ -40,7 +40,7 @@ public class UserMenu extends Menu {
     }
 
     private void retrieveBalance() {
-        System.out.println("You have: $" + state.getUserAccount().getBalance() + " in your account.");
+        System.out.println("You have: $" + state.getSelectedBankAccount().getBalance() + " in your account.");
     }
 
     private void performDeposit() {
@@ -49,7 +49,7 @@ public class UserMenu extends Menu {
             System.out.print("How much would you like to deposit: ");
             depositAmount = keyboardInput.nextInt();
         }
-        state.getUserAccount().deposit(depositAmount);
+        state.getSelectedBankAccount().deposit(depositAmount);
     }
 
     private void performWithdraw() {
@@ -60,21 +60,21 @@ public class UserMenu extends Menu {
         }
 
         try {
-            state.getUserAccount().withdraw(withdrawAmount);
+            state.getSelectedBankAccount().withdraw(withdrawAmount);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdrawal amount.");
         }
     }
 
-    private void performCreateAccount() {
-        state.getBank().createAccount();
+    private void createBankAccount() {
+        state.getUserAccount().createBankAccount();
 
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getBank().getAccountCount());
     }
 
     private void printTransactionHistory() {
-        ArrayList<Transaction> transactions = state.getUserAccount().getTransactionHistory();
+        ArrayList<Transaction> transactions = state.getSelectedBankAccount().getTransactionHistory();
         System.out.println("---Transaction History---");
         for (Transaction transaction : transactions) {
             System.out.println(transaction);

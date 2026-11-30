@@ -21,19 +21,21 @@ public class UserAccount {
         createBankAccount();
     }
 
-    public void createBankAccount() {
-        bankAccounts.add(new BankAccount());
+    public BankAccount createBankAccount() {
+        BankAccount newAccount = new BankAccount();
+        bankAccounts.add(newAccount);
+        return newAccount;
     }
 
     public BankAccount getAccount(int index) {
-        if(index < 0 || index > bankAccounts.size()) {
+        if (index < 0 || index > bankAccounts.size()) {
             throw new IndexOutOfBoundsException("Index must be between 0 and " + (bankAccounts.size() - 1));
         }
         return bankAccounts.get(index);
     }
 
     public void promoteUser(UserAccount other) {
-        if(!this.isAdmin) {
+        if (!this.isAdmin) {
             throw new IllegalStateException("Calling user account is not an admin");
         }
         other.isAdmin = true;

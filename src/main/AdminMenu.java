@@ -18,6 +18,10 @@ public class AdminMenu extends Menu {
             chargeFee();
             return MenuAction.CONTINUE;
         });
+        addOption("Promote User", () -> {
+            promoteUserPrompt();
+            return MenuAction.CONTINUE;
+        });
         addOption("Exit admin mode", () -> {
             exitAdminMode();
             return MenuAction.EXIT_ADMIN;
@@ -62,7 +66,21 @@ public class AdminMenu extends Menu {
             System.out.print("How much would you like to charge for a fee: ");
             feeAmount = keyboardInput.nextInt();
         }
-        state.getUserAccount().chargeFee(feeAmount);
+        state.getSelectedBankAccount().chargeFee(feeAmount);
+    }
+
+    private void promoteUserPrompt() {
+        String userToPromote = "";
+        UserAccount promoteAccount = null;
+        while (promoteAccount == null) {
+            System.out.print("Enter the account name of the user to promote: ");
+            userToPromote = keyboardInput.nextLine();
+            promoteAccount = state.getBank().getAccountByName(userToPromote);
+            if (promoteAccount == null) {
+                System.out.println("User account with input name does not exist. ");
+            }
+        }
+        state.getUserAccount().promoteUser(promoteAccount);
     }
 
 }
