@@ -1,5 +1,7 @@
 package main;
 
+import java.util.ArrayList;
+
 public class AdminMenu extends Menu {
     private static final String ADMIN_PASSWORD = "adminadmin"; // TODO: perhaps add real security
     private static final String QUIT_STRING = "q";
@@ -16,17 +18,14 @@ public class AdminMenu extends Menu {
     protected void configureOptions() {
         addOption("Charge fee", () -> {
             chargeFee();
-            return MenuAction.CONTINUE;
+            return Menu.MenuAction.CONTINUE;
         });
         addOption("Promote User", () -> {
             promoteUserPrompt();
-            return MenuAction.CONTINUE;
+            return Menu.MenuAction.CONTINUE;
         });
-        addOption("Exit admin mode", () -> {
-            exitAdminMode();
-            return MenuAction.EXIT_ADMIN;
-        });
-        addOption("Exit the app", () -> MenuAction.EXIT_APP);
+        addOption("Log out", () -> Menu.MenuAction.ENTER_LOGIN_MENU);
+        addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
     }
 
     boolean adminLogin() {
@@ -61,26 +60,68 @@ public class AdminMenu extends Menu {
     }
 
     private void chargeFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
         double feeAmount = -1;
         while (feeAmount < 0) {
             System.out.print("How much would you like to charge for a fee: ");
             feeAmount = keyboardInput.nextInt();
+            keyboardInput.nextLine();
         }
-        state.getSelectedBankAccount().chargeFee(feeAmount);
+        targetBankAccount.chargeFee(feeAmount);
     }
 
     private void promoteUserPrompt() {
-        String userToPromote = "";
-        UserAccount promoteAccount = null;
-        while (promoteAccount == null) {
-            System.out.print("Enter the account name of the user to promote: ");
-            userToPromote = keyboardInput.nextLine();
-            promoteAccount = state.getBank().getAccountByName(userToPromote);
-            if (promoteAccount == null) {
-                System.out.println("User account with input name does not exist. ");
-            }
-        }
-        state.getUserAccount().promoteUser(promoteAccount);
+        UserAccount promoteAccount = getUserAccountPrompt();
+        state.getLoggedInUser().promoteUser(promoteAccount);
     }
 
+    private UserAccount getUserAccountPrompt() {
+        UserAccount inputAccount = null;
+        while (inputAccount == null) {
+            System.out.print("Enter the account name of the desired user: ");
+            String userAccountName = keyboardInput.nextLine();
+            inputAccount = state.getBank().getAccountByName(userAccountName);
+            if (inputAccount == null) {
+                System.out.println("User account with input name does not exist. ");
+                System.out.println();
+            }
+        }
+        return inputAccount;
+    }
+
+    private BankAccount getBankAccountPrompt() {
+        UserAccount targetUserAccount = getUserAccountPrompt();
+        BankAccount targetBankAccount = null;
+        while (targetBankAccount == null) {
+            System.out.println("Select desired bank account of " + targetUserAccount.getAccountName());
+            listBankAccounts(targetUserAccount);
+            int selection = getSelection(targetUserAccount.getNumberOfBankAccounts());
+            targetBankAccount = targetUserAccount.getAccount(selection - 1);
+        }
+
+        return targetBankAccount;
+    }
+
+    private int getSelection(int upperSelectionBound) {
+        int selection = -1;
+        while (true) {
+            System.out.print("Enter your selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+            if(selection < 1 || selection > upperSelectionBound) {
+                System.out.println("Invalid selection made");
+                continue;
+            }
+            break;
+        }
+
+        return selection;
+    }
+
+    private void listBankAccounts(UserAccount targetUserAccount) {
+        ArrayList<BankAccount> bankAccounts = targetUserAccount.getBankAccounts();
+        for (int i = 0; i < bankAccounts.size(); i++) {
+            System.out.println((i+1) + "Account " + (i+1));
+        }
+    }
 }
