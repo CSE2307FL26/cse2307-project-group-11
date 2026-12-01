@@ -48,6 +48,10 @@ public class UserMenu extends Menu {
             printTransactionHistory();
             return MenuAction.CONTINUE;
         });
+        addOption("Select bank account", () -> {
+            selectBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
 
@@ -81,6 +85,24 @@ public class UserMenu extends Menu {
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdrawal amount.");
         }
+    }
+
+    private void selectBankAccount() {
+        int accountIndex = -1;
+        int accountCount = state.getUserAccount().getBankAccounts().size();
+        if (accountCount == 0) {
+            System.out.println("You do not have any active bank accounts. ");
+            return;
+        }
+        while (accountIndex < 0 || accountIndex >= state.getUserAccount().getBankAccounts().size()) {
+            System.out.print("Enter the account number to select: ");
+            accountIndex = keyboardInput.nextInt();
+            if (accountIndex >= state.getUserAccount().getBankAccounts().size()) {
+                System.out.println("Invalid account number, you only have " + accountCount + " bank accounts. ");
+            }
+        }
+        state.setSelectedBankAccount(state.getUserAccount().getBankAccounts().get(accountIndex));
+        System.out.println("Successfully selected account " + accountIndex);
     }
 
     private void createBankAccount() {
