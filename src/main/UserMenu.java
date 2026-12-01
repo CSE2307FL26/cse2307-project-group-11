@@ -29,6 +29,10 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
+        addOption("List your active bank accounts", () -> {
+            listBankAccounts();
+            return MenuAction.CONTINUE;
+        });
         addOption("Login as administrator", () -> adminMenu.adminLogin()
                 ? MenuAction.ENTER_ADMIN
                 : MenuAction.CONTINUE);
@@ -71,6 +75,19 @@ public class UserMenu extends Menu {
 
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getBank().getAccountCount());
+    }
+
+    private void listBankAccounts() {
+        System.out.println("---Your Active Bank accounts---");
+
+        for (int accountIndex = 0; accountIndex < state.getUserAccount().getBankAccounts().size(); accountIndex++) {
+            BankAccount bankAccount = state.getUserAccount().getBankAccounts().get(accountIndex);
+            if (bankAccount == state.getSelectedBankAccount()) {
+                System.out.print("(selected) ");
+            }
+            System.out.println("#" + accountIndex + ": ");
+            System.out.println(bankAccount);
+        }
     }
 
     private void printTransactionHistory() {
