@@ -25,6 +25,10 @@ public class UserMenu extends Menu {
             retrieveBalance();
             return MenuAction.CONTINUE;
         });
+        addOption("Get Total Balance", () -> {
+            retrieveTotalBalance();
+            return MenuAction.CONTINUE;
+});
         addOption("Create an additional bank account", () -> {
             createBankAccount();
             return MenuAction.CONTINUE;
@@ -41,6 +45,11 @@ public class UserMenu extends Menu {
 
     private void retrieveBalance() {
         System.out.println("You have: $" + state.getSelectedBankAccount().getBalance() + " in your account.");
+    }
+
+    private void retrieveTotalBalance() {
+        double totalBalance = TotalAccountBalance.calculateTotalBalance(state.getUserAccount());
+        System.out.println("You have: $" + totalBalance + " in all your accounts.");
     }
 
     private void performDeposit() {
