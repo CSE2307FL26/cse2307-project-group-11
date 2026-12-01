@@ -10,7 +10,7 @@ public class Bank {
     }
 
     public UserAccount createUserAccount(String accountName) {
-        UserAccount newAccount = new UserAccount(accountName);
+        UserAccount newAccount = new UserAccount(accountName, false);
         if (!checkAccountNameUnique(accountName)) {
             throw new IllegalStateException(accountName + " already exists");
         }

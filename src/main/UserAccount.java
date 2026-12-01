@@ -3,28 +3,22 @@ package main;
 import java.util.ArrayList;
 
 public class UserAccount {
-    private final String accountName;
     private final ArrayList<BankAccount> bankAccounts;
+    private final String accountName;
+    private String password;
     private boolean isAdmin;
-
-    public UserAccount(String accountName) {
-        this.accountName = accountName;
-        this.bankAccounts = new ArrayList<>();
-        this.isAdmin = false;
-        createBankAccount();
-    }
 
     public UserAccount(String accountName, boolean isAdmin) {
         this.accountName = accountName;
         this.bankAccounts = new ArrayList<>();
+        this.password = "1234";
         this.isAdmin = isAdmin;
         createBankAccount();
     }
 
-    public BankAccount createBankAccount() {
+    public void createBankAccount() {
         BankAccount newAccount = new BankAccount();
         bankAccounts.add(newAccount);
-        return newAccount;
     }
 
     public BankAccount getAccount(int index) {
@@ -51,5 +45,13 @@ public class UserAccount {
 
     public String getAccountName() {
         return accountName;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public int getNumberOfBankAccounts() {
+        return bankAccounts.size();
     }
 }
