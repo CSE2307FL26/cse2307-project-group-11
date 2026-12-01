@@ -5,10 +5,12 @@ import java.util.ArrayList;
 public class BankAccount {
 
     private double balance;
+    private String accountName;
     private final ArrayList<Transaction> transactions;
 
     public BankAccount() {
         this.balance = 0;
+        this.accountName = "Bank Account";
         this.transactions = new ArrayList<>();
     }
 
@@ -40,5 +42,13 @@ public class BankAccount {
 
     public ArrayList<Transaction> getTransactionHistory() {
         return transactions;
+    }
+
+    public String getAccountName() {
+    return accountName;
+    }
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
     }
 }
