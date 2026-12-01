@@ -33,6 +33,10 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
+        addOption("Rename bank account", () -> {
+            renameBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Login as administrator", () -> adminMenu.adminLogin()
                 ? MenuAction.ENTER_ADMIN
                 : MenuAction.CONTINUE);
@@ -87,6 +91,36 @@ public class UserMenu extends Menu {
         System.out.println("---Transaction History---");
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
+        }
+    }
+
+    private void renameBankAccount() {
+        ArrayList<BankAccount> accounts = state.getUserAccount().getBankAccounts();
+
+        System.out.println("---Your Bank Accounts---");
+
+        for (int i = 0; i < accounts.size(); i++) {
+            System.out.println((i + 1) + ". " + accounts.get(i).getAccountName());
+        }
+
+        System.out.print("Which account would you like to rename? ");
+        int selection = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+        if (selection < 1 || selection > accounts.size()) {
+            System.out.println("Invalid account selection.");
+            return;
+        }
+
+        BankAccount account = accounts.get(selection - 1);
+        System.out.println("Current account name: " + account.getAccountName());
+        System.out.print("Enter a new account name: ");
+        String newName = keyboardInput.nextLine();
+
+        try {
+            RenameAccount.renameAccount(account, newName);
+            System.out.println("Account renamed to: " + account.getAccountName());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid account name.");
         }
     }
 
