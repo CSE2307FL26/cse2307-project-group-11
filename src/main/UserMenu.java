@@ -34,28 +34,30 @@ public class UserMenu extends Menu {
             return MenuAction.CONTINUE;
         });
         addOption("List your active bank accounts", () -> {
-            listBankAccounts();
-        addOption("Rename bank account", () -> {
-            renameBankAccount();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Transfer money between accounts", () -> {
-            transferMoney();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Login as administrator", () -> adminMenu.adminLogin()
-                ? MenuAction.ENTER_ADMIN
-                : MenuAction.CONTINUE);
-        addOption("Display transaction history", () -> {
-            printTransactionHistory();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Select bank account", () -> {
-            selectBankAccount();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Exit the app", () -> MenuAction.EXIT_APP);
-    }
+                    listBankAccounts();
+                    return MenuAction.CONTINUE;
+                });
+            addOption("Rename bank account", () -> {
+                renameBankAccount();
+                return MenuAction.CONTINUE;
+            });
+            addOption("Transfer money between accounts", () -> {
+                transferMoney();
+                return MenuAction.CONTINUE;
+            });
+            addOption("Login as administrator", () -> adminMenu.adminLogin()
+                    ? MenuAction.ENTER_ADMIN
+                    : MenuAction.CONTINUE);
+            addOption("Display transaction history", () -> {
+                printTransactionHistory();
+                return MenuAction.CONTINUE;
+            });
+            addOption("Select bank account", () -> {
+                selectBankAccount();
+                return MenuAction.CONTINUE;
+            });
+            addOption("Exit the app", () -> MenuAction.EXIT_APP);
+        }
 
     private void retrieveBalance() {
         System.out.println("You have: $" + state.getSelectedBankAccount().getBalance() + " in your account.");
