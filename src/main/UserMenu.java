@@ -3,11 +3,9 @@ package main;
 import java.util.ArrayList;
 
 public class UserMenu extends Menu {
-    private final AdminMenu adminMenu;
 
-    public UserMenu(SharedMenuState state, AdminMenu adminMenu) {
+    public UserMenu(SharedMenuState state) {
         super(state, "Welcome to the 237 Bank App!");
-        this.adminMenu = adminMenu;
         configureOptions();
     }
 
@@ -29,13 +27,11 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
-        addOption("Login as administrator", () -> adminMenu.adminLogin()
-                ? MenuAction.ENTER_ADMIN
-                : MenuAction.CONTINUE);
         addOption("Display transaction history", () -> {
             printTransactionHistory();
             return MenuAction.CONTINUE;
         });
+        addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
 
@@ -67,7 +63,7 @@ public class UserMenu extends Menu {
     }
 
     private void createBankAccount() {
-        state.getUserAccount().createBankAccount();
+        state.getLoggedInUser().createBankAccount();
 
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getBank().getAccountCount());
