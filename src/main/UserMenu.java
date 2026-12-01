@@ -33,6 +33,8 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
+        addOption("List your active bank accounts", () -> {
+            listBankAccounts();
         addOption("Rename bank account", () -> {
             renameBankAccount();
             return MenuAction.CONTINUE;
@@ -46,6 +48,10 @@ public class UserMenu extends Menu {
                 : MenuAction.CONTINUE);
         addOption("Display transaction history", () -> {
             printTransactionHistory();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Select bank account", () -> {
+            selectBankAccount();
             return MenuAction.CONTINUE;
         });
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
@@ -83,11 +89,42 @@ public class UserMenu extends Menu {
         }
     }
 
+    private void selectBankAccount() {
+        int accountIndex = -1;
+        int accountCount = state.getUserAccount().getBankAccounts().size();
+        if (accountCount == 0) {
+            System.out.println("You do not have any active bank accounts. ");
+            return;
+        }
+        while (accountIndex < 0 || accountIndex >= state.getUserAccount().getBankAccounts().size()) {
+            System.out.print("Enter the account number to select: ");
+            accountIndex = keyboardInput.nextInt();
+            if (accountIndex >= state.getUserAccount().getBankAccounts().size()) {
+                System.out.println("Invalid account number, you only have " + accountCount + " bank accounts. ");
+            }
+        }
+        state.setSelectedBankAccount(state.getUserAccount().getBankAccounts().get(accountIndex));
+        System.out.println("Successfully selected account " + accountIndex);
+    }
+
     private void createBankAccount() {
         state.getUserAccount().createBankAccount();
 
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getBank().getAccountCount());
+    }
+
+    private void listBankAccounts() {
+        System.out.println("---Your Active Bank accounts---");
+
+        for (int accountIndex = 0; accountIndex < state.getUserAccount().getBankAccounts().size(); accountIndex++) {
+            BankAccount bankAccount = state.getUserAccount().getBankAccounts().get(accountIndex);
+            if (bankAccount == state.getSelectedBankAccount()) {
+                System.out.print("(selected) ");
+            }
+            System.out.println("#" + accountIndex + ": ");
+            System.out.println(bankAccount);
+        }
     }
 
     private void printTransactionHistory() {

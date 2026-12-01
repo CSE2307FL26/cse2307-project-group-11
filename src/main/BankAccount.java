@@ -31,6 +31,11 @@ public class BankAccount {
         }
     }
 
+    @Override
+    public String toString() {
+        return "Balance: " + balance;
+    }
+
     // Charged fees can go negative if needed
     public void chargeFee(double amount) {
         this.balance -= amount;

@@ -6,8 +6,8 @@ public class SharedMenuState {
 
     private final Scanner keyboardInput;
     private final Bank bank;
-    private final UserAccount userAccount;
-    private final BankAccount selectedBankAccount;
+    private UserAccount userAccount;
+    private BankAccount selectedBankAccount;
 
     public SharedMenuState(Scanner keyboardInput, Bank bank, UserAccount userAccount, BankAccount selectedBankAccount) {
         this.keyboardInput = keyboardInput;
@@ -30,6 +30,10 @@ public class SharedMenuState {
 
     public BankAccount getSelectedBankAccount() {
         return selectedBankAccount;
+    }
+
+    public void setSelectedBankAccount(BankAccount bankAccount) {
+        selectedBankAccount = bankAccount;
     }
 
 }
