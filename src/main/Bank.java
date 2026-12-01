@@ -7,7 +7,6 @@ public class Bank {
 
     public Bank() {
         accounts = new ArrayList<>();
-        accounts.add(new UserAccount("Admin 1", true));
     }
 
     public UserAccount createUserAccount(String accountName) {
