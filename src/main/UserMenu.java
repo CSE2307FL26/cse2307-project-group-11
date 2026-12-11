@@ -23,8 +23,16 @@ public class UserMenu extends Menu {
             retrieveBalance();
             return MenuAction.CONTINUE;
         });
+        addOption("Get Total Balance", () -> {
+            retrieveTotalBalance();
+            return MenuAction.CONTINUE;
+});
         addOption("Create an additional bank account", () -> {
             createBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Rename bank account", () -> {
+            renameBankAccount();
             return MenuAction.CONTINUE;
         });
         addOption("Display transaction history", () -> {
@@ -37,6 +45,11 @@ public class UserMenu extends Menu {
 
     private void retrieveBalance() {
         System.out.println("You have: $" + state.getSelectedBankAccount().getBalance() + " in your account.");
+    }
+
+    private void retrieveTotalBalance() {
+        double totalBalance = state.getLoggedInUser().calculateTotalBalance();
+        System.out.println("You have: $" + totalBalance + " in all your accounts.");
     }
 
     private void performDeposit() {
@@ -74,6 +87,36 @@ public class UserMenu extends Menu {
         System.out.println("---Transaction History---");
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
+        }
+    }
+
+    private void renameBankAccount() {
+        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
+
+        System.out.println("---Your Bank Accounts---");
+
+        for (int i = 0; i < accounts.size(); i++) {
+            System.out.println((i + 1) + ". " + accounts.get(i).getAccountName());
+        }
+
+        System.out.print("Which account would you like to rename? ");
+        int selection = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+        if (selection < 1 || selection > accounts.size()) {
+            System.out.println("Invalid account selection.");
+            return;
+        }
+
+        BankAccount account = accounts.get(selection - 1);
+        System.out.println("Current account name: " + account.getAccountName());
+        System.out.print("Enter a new account name: ");
+        String newName = keyboardInput.nextLine();
+
+        try {
+            account.renameAccount(newName);
+            System.out.println("Account renamed to: " + account.getAccountName());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid account name.");
         }
     }
 
