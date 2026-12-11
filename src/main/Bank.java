@@ -11,21 +11,31 @@ public class Bank {
 
     public UserAccount createUserAccount(String accountName) {
         UserAccount newAccount = new UserAccount(accountName, false);
-        if (!checkAccountNameUnique(accountName)) {
+        if (checkAccountNameNotUnique(accountName)) {
             throw new IllegalStateException(accountName + " already exists");
         }
         accounts.add(newAccount);
         return newAccount;
     }
 
-    private boolean checkAccountNameUnique(String accountName) {
+    public UserAccount createUserAccount(String accountName, String password) {
+        UserAccount newAccount = new UserAccount(accountName, password, false);
+        if (checkAccountNameNotUnique(accountName)) {
+            throw new IllegalStateException(accountName + " already exists");
+        }
+        accounts.add(newAccount);
+        return newAccount;
+    }
+
+    private boolean checkAccountNameNotUnique(String accountName) {
         boolean accountNameUnique = true;
         for (UserAccount account : accounts) {
-            if (account.getAccountName().equals(accountName)) {
+            if (account.getUsername().equals(accountName)) {
                 accountNameUnique = false;
+                break;
             }
         }
-        return accountNameUnique;
+        return !accountNameUnique;
     }
 
     public UserAccount getAccount(int index) {
@@ -45,7 +55,7 @@ public class Bank {
 
     public UserAccount getAccountByName(String accountName) {
         for (UserAccount account : accounts) {
-            if (account.getAccountName().equals(accountName)) {
+            if (account.getUsername().equals(accountName)) {
                 return account;
             }
         }

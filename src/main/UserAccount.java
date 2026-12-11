@@ -4,14 +4,21 @@ import java.util.ArrayList;
 
 public class UserAccount {
     private final ArrayList<BankAccount> bankAccounts;
-    private final String accountName;
+    private final String username;
     private String password;
     private boolean isAdmin;
 
-    public UserAccount(String accountName, boolean isAdmin) {
-        this.accountName = accountName;
+    public UserAccount(String username, boolean isAdmin) {
+        this.username = username;
         this.bankAccounts = new ArrayList<>();
         this.password = "1234";
+        this.isAdmin = isAdmin;
+        createBankAccount();
+    }
+    public UserAccount(String username, String password, boolean isAdmin) {
+        this.username = username;
+        this.bankAccounts = new ArrayList<>();
+        this.password = password;
         this.isAdmin = isAdmin;
         createBankAccount();
     }
@@ -43,8 +50,8 @@ public class UserAccount {
         return bankAccounts;
     }
 
-    public String getAccountName() {
-        return accountName;
+    public String getUsername() {
+        return username;
     }
 
     public String getPassword() {
