@@ -4,6 +4,7 @@ public class LoginMenu extends Menu {
 
     public LoginMenu(SharedMenuState state) {
         super(state, "Welcome to the 237 Bank App!");
+        configureOptions();
     }
 
 
@@ -43,6 +44,7 @@ public class LoginMenu extends Menu {
         if (username.equalsIgnoreCase("q")) {
             return MenuAction.ENTER_LOGIN_MENU;
         }
+        System.out.print("Password: ");
         String password = keyboardInput.nextLine();
         UserAccount account = state.getBank().createUserAccount(username,password);
         state.setLoggedInUser(account);
@@ -52,7 +54,7 @@ public class LoginMenu extends Menu {
     private String getUsernameFromUser() {
         String username = "";
         while(true) {
-            System.out.println("Enter username for the new account (or 'q' to quit'): ");
+            System.out.print("Enter username for the new account (or 'q' to quit'): ");
             username = keyboardInput.nextLine();
             if(username.equalsIgnoreCase("q")) {
                 return "q";
