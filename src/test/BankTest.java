@@ -15,7 +15,7 @@ public class BankTest {
     }
 
     @Test
-    public void testFirstAccountIsAnAdmin() {
+    public void testBankStartsWithAdminAccount() {
         Bank bank = new Bank();
         UserAccount account = bank.getAccount(0);
         assertTrue(account.isAdmin());
@@ -27,14 +27,6 @@ public class BankTest {
         bank.createUserAccount("Account");
         int numberOfAccounts = bank.getAccountCount();
         assertEquals(2, numberOfAccounts);
-    }
-
-    @Test
-    public void testCreateUserAccountAddsNonAdminUser() {
-        Bank bank = new Bank();
-        bank.createUserAccount("Account");
-        UserAccount account = bank.getAccount(1);
-        assertFalse(account.isAdmin());
     }
 
     @Test

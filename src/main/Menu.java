@@ -12,12 +12,12 @@ The differences between classes with this architecture now just come down to add
 that each subclass should implement and call in its constructor.
 */
 public abstract class Menu {
-
     public enum MenuAction {
         CONTINUE,
         EXIT_APP,
-        ENTER_ADMIN,
-        EXIT_ADMIN
+        ENTER_USER_MENU,
+        ENTER_ADMIN_MENU,
+        ENTER_LOGIN_MENU,
     }
 
     protected final String stateStartPrompt;
