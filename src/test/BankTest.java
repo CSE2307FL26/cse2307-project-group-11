@@ -1,16 +1,24 @@
 package test;
 
 import main.Bank;
+import main.UserAccount;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class BankTest {
     @Test
-    public void testBankStartsWithNoAccounts() {
+    public void testBankStartsWithOneAccount() {
         Bank bank = new Bank();
         int numberOfAccounts = bank.getAccountCount();
-        assertEquals(0, numberOfAccounts);
+        assertEquals(1, numberOfAccounts);
+    }
+
+    @Test
+    public void testBankStartsWithAdminAccount() {
+        Bank bank = new Bank();
+        UserAccount account = bank.getAccount(0);
+        assertTrue(account.isAdmin());
     }
 
     @Test

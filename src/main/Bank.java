@@ -7,6 +7,12 @@ public class Bank {
 
     public Bank() {
         accounts = new ArrayList<>();
+        createInitialAdminAccount();
+    }
+
+    private void createInitialAdminAccount() {
+        UserAccount account = new UserAccount("root","root",true);
+        accounts.add(account);
     }
 
     public UserAccount createUserAccount(String accountName) {
