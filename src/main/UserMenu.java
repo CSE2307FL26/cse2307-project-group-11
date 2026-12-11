@@ -155,8 +155,7 @@ public class UserMenu extends Menu {
         double amount = keyboardInput.nextDouble();
 
         try {
-            AccountTransfer.transferMoney(accounts.get(from - 1),
-                    accounts.get(to - 1), amount);
+            accounts.get(from-1).transferMoney(accounts.get(to - 1), amount);
             System.out.println("Transfer completed successfully!");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
