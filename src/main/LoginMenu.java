@@ -11,10 +11,8 @@ public class LoginMenu extends Menu {
     protected void configureOptions() {
         addOption("Login as user", this::performUserLogin);
         addOption("Login as admin", this::performAdminLogin);
-        addOption("Create an account", () -> {
-            performAccountCreation();
-            return MenuAction.ENTER_USER_MENU;
-        });
+        addOption("Create an account", this::performAccountCreation);
+        addOption("Exit app", () -> MenuAction.EXIT_APP);
     }
 
     private MenuAction performUserLogin() {
@@ -32,7 +30,7 @@ public class LoginMenu extends Menu {
             return MenuAction.ENTER_LOGIN_MENU;
         }
         if (!account.isAdmin()) {
-            System.out.println(account.getAccountName() + " is not an admin");
+            System.out.println(account.getUsername() + " is not an admin");
             System.out.println();
             return MenuAction.ENTER_LOGIN_MENU;
         }
@@ -40,8 +38,31 @@ public class LoginMenu extends Menu {
         return MenuAction.ENTER_ADMIN_MENU;
     }
 
-    private void performAccountCreation() {
-        
+    private MenuAction performAccountCreation() {
+        String username = getUsernameFromUser();
+        if (username.equalsIgnoreCase("q")) {
+            return MenuAction.ENTER_LOGIN_MENU;
+        }
+        String password = keyboardInput.nextLine();
+        UserAccount account = state.getBank().createUserAccount(username,password);
+        state.setLoggedInUser(account);
+        return MenuAction.ENTER_USER_MENU;
+    }
+
+    private String getUsernameFromUser() {
+        String username = "";
+        while(true) {
+            System.out.println("Enter username for the new account (or 'q' to quit'): ");
+            username = keyboardInput.nextLine();
+            if(username.equalsIgnoreCase("q")) {
+                return "q";
+            }
+            if(!verifyAccountExists(username)) {
+                return username;
+            }
+            System.out.println(username + " has already been taken");
+            System.out.println();
+        }
     }
 
     private UserAccount performLogin() {
@@ -73,7 +94,7 @@ public class LoginMenu extends Menu {
 
     private boolean verifyAccountExists(String accountName) {
         for (UserAccount account : state.getBank().getAllAccounts()) {
-            if (account.getAccountName().equals(accountName)) {
+            if (account.getUsername().equals(accountName)) {
                 return true;
             }
         }

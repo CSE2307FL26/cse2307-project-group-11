@@ -56,7 +56,7 @@ public class AdminMenu extends Menu {
         UserAccount targetUserAccount = getUserAccountPrompt();
         BankAccount targetBankAccount = null;
         while (targetBankAccount == null) {
-            System.out.println("Select desired bank account of " + targetUserAccount.getAccountName());
+            System.out.println("Select desired bank account of " + targetUserAccount.getUsername());
             listBankAccounts(targetUserAccount);
             int selection = getSelection(targetUserAccount.getNumberOfBankAccounts());
             targetBankAccount = targetUserAccount.getAccount(selection - 1);
