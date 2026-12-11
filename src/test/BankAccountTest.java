@@ -47,6 +47,19 @@ public class BankAccountTest {
     }
 
     @Test
+    public void testToStringShowsInitialBalance() {
+        BankAccount testAccount = new BankAccount();
+        assertEquals("Balance: 0.0", testAccount.toString());
+    }
+
+    @Test
+    public void testToStringShowsUpdatedBalance() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(25);
+        assertEquals("Balance: 25.0", testAccount.toString());
+    }
+
+    @Test
     public void testWithdraw() {
         BankAccount testAccount = new BankAccount();
         testAccount.deposit(100);
