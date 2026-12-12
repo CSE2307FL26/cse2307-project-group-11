@@ -1,32 +1,24 @@
 package main;
 
-public class Transaction {
-    private final String transactionType;
-    private final double transactionAmount;
-
-    public Transaction(String transactionType, double transactionAmount) {
-        this.transactionType = transactionType;
-        this.transactionAmount = transactionAmount;
-    }
-
-    public String getTransactionType() {
-        return transactionType;
-    }
-
-    public double getTransactionAmount() {
-        return transactionAmount;
-    }
+public record Transaction(TransactionType transactionType, double transactionAmount, BankAccount fromAccount,
+                          BankAccount toAccount) {
 
     @Override
     public String toString() {
-        return "Type: " + this.transactionType + " Amount: " + this.transactionAmount;
+        String defaultString = "Type: " + transactionType + " Amount: " + transactionAmount;
+        return switch (transactionType) {
+            case DEPOSIT, WITHDRAW, ADMIN_FEE -> defaultString;
+            case MONEY_TRANSFER -> defaultString + " From: " + fromAccount + " To: " + toAccount;
+        };
     }
 
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Transaction other) {
-            return this.transactionAmount == other.getTransactionAmount()
-                    && this.transactionType.equals(other.getTransactionType());
+            return this.transactionAmount == other.transactionAmount
+                    && this.transactionType.equals(other.transactionType)
+                    && this.fromAccount.equals(other.fromAccount)
+                    && this.toAccount.equals(other.toAccount);
         }
         return false;
     }

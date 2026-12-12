@@ -17,7 +17,7 @@ public class BankAccount {
     public void deposit(double amount) throws IllegalArgumentException{
         if (amount > 0) {
             balance += amount;
-            transactions.add(new Transaction("deposit", amount));
+            transactions.add(new Transaction(TransactionType.DEPOSIT, amount,this, this));
         } else {
             throw new IllegalArgumentException("Must enter a positive value");
         }
@@ -26,6 +26,7 @@ public class BankAccount {
     public void withdraw(double amount) {
         if (amount > 0 && amount <= balance) {
             balance -= amount;
+            transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
         } else {
             throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
         }
@@ -48,17 +49,19 @@ public class BankAccount {
             throw new IllegalArgumentException("Invalid transfer amount.");
         }
 
-        if (amount > fromAccount.getBalance()) {
+        if (amount > fromAccount.balance) {
             throw new IllegalArgumentException("Insufficient balance.");
         }
 
-        fromAccount.withdraw(amount);
-        toAccount.deposit(amount);
+        fromAccount.balance -= amount;
+        toAccount.balance += amount;
+        transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
     }
 
     // Charged fees can go negative if needed
     public void chargeFee(double amount) {
         this.balance -= amount;
+        transactions.add(new Transaction(TransactionType.ADMIN_FEE, amount, this, this));
     }
 
     public double getBalance() {

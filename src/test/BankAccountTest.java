@@ -1,14 +1,12 @@
 package test;
 
-import main.Bank;
-import main.BankAccount;
-import main.Transaction;
+import main.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import main.UserAccount;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -99,7 +97,7 @@ public class BankAccountTest {
         testAccount.deposit(50);
         ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
 
-        Transaction firstTransaction = new Transaction("deposit",50);
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount);
         assertEquals(firstTransaction,transactions.get(0));
     }
     @Test
@@ -109,8 +107,8 @@ public class BankAccountTest {
         testAccount.deposit(20);
         ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
 
-        Transaction firstTransaction = new Transaction("deposit",50);
-        Transaction secondTransaction = new Transaction("deposit",20);
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50, testAccount, testAccount);
+        Transaction secondTransaction = new Transaction(TransactionType.DEPOSIT,20, testAccount, testAccount);
         assertEquals(firstTransaction,transactions.get(0));
         assertEquals(secondTransaction,transactions.get(1));
     }
