@@ -62,6 +62,11 @@ public class UserAccount {
         System.out.println();
     }
 
+    @Override
+    public String toString() {
+        return username;
+    }
+
     public ArrayList<BankAccount> getBankAccounts() {
         return bankAccounts;
     }
