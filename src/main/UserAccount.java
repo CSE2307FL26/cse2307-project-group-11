@@ -50,6 +50,20 @@ public class UserAccount {
         other.isAdmin = true;
     }
 
+    public void deleteAccount(int index) throws IndexOutOfBoundsException, IllegalStateException {
+        if (index < 0 || index >= bankAccounts.size()) {
+            throw new IndexOutOfBoundsException("Index must be between 0 and " + bankAccounts.size());
+        }
+        if (bankAccounts.size() == 1) {
+            throw new IllegalStateException("A user must have at least one bank account");
+        }
+        BankAccount selectedAccount = bankAccounts.get(index);
+        if(selectedAccount.getBalance() != 0) {
+            throw new IllegalStateException(selectedAccount + " has a non-zero balance");
+        }
+        bankAccounts.remove(index);
+    }
+
     public boolean isAdmin() {
         return isAdmin;
     }
