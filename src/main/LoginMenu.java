@@ -19,7 +19,7 @@ public class LoginMenu extends Menu {
     private MenuAction performUserLogin() {
         UserAccount account = performLogin();
         if (account == null) {
-            return MenuAction.ENTER_LOGIN_MENU;
+            return MenuAction.CONTINUE;
         }
         state.setLoggedInUser(account);
         state.setSelectedBankAccount(account.getAccount(0)); // TODO: add way to choose different bank accounts
@@ -29,44 +29,37 @@ public class LoginMenu extends Menu {
     private MenuAction performAdminLogin() {
         UserAccount account = performLogin();
         if (account == null) {
-            return MenuAction.ENTER_LOGIN_MENU;
+            return MenuAction.CONTINUE;
         }
         if (!account.isAdmin()) {
             System.out.println(account.getUsername() + " is not an admin");
             System.out.println();
-            return MenuAction.ENTER_LOGIN_MENU;
+            return MenuAction.CONTINUE;
         }
         state.setLoggedInUser(account);
         return MenuAction.ENTER_ADMIN_MENU;
     }
 
     private MenuAction performAccountCreation() {
-        String username = getUsernameFromUser();
-        if (username.equalsIgnoreCase("q")) {
-            return MenuAction.ENTER_LOGIN_MENU;
+        UserAccount account = null;
+        while (account == null) {
+            System.out.print("Enter username for the new account (or 'q' to quit'): ");
+            String username = keyboardInput.nextLine();
+            if(username.equalsIgnoreCase("q")) {
+                return MenuAction.CONTINUE;
+            }
+            System.out.print("Password: ");
+            String password = keyboardInput.nextLine();
+
+            try {
+                account = state.getBank().createUserAccount(username,password);
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
         }
-        System.out.print("Password: ");
-        String password = keyboardInput.nextLine();
-        UserAccount account = state.getBank().createUserAccount(username,password);
         state.setLoggedInUser(account);
         state.setSelectedBankAccount(account.getAccount(0)); // TODO: add way to choose different bank accounts
         return MenuAction.ENTER_USER_MENU;
-    }
-
-    private String getUsernameFromUser() {
-        String username;
-        while(true) {
-            System.out.print("Enter username for the new account (or 'q' to quit'): ");
-            username = keyboardInput.nextLine();
-            if(username.equalsIgnoreCase("q")) {
-                return "q";
-            }
-            if(!verifyAccountExists(username)) {
-                return username;
-            }
-            System.out.println(username + " has already been taken");
-            System.out.println();
-        }
     }
 
     private UserAccount performLogin() {

@@ -14,20 +14,20 @@ public class BankAccount {
         this.transactions = new ArrayList<>();
     }
 
-    public void deposit(double amount) {
+    public void deposit(double amount) throws IllegalArgumentException{
         if (amount > 0) {
-            this.balance += amount;
-            this.transactions.add(new Transaction("deposit", amount));
+            balance += amount;
+            transactions.add(new Transaction("deposit", amount));
         } else {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Must enter a positive value");
         }
     }
 
     public void withdraw(double amount) {
-        if (amount > 0 && amount <= this.balance) {
-            this.balance -= amount;
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
         } else {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
         }
     }
 
@@ -38,7 +38,7 @@ public class BankAccount {
         this.accountName = newName;
     }
 
-    public void transferMoney(BankAccount toAccount, double amount) {
+    public void transferMoney(BankAccount toAccount, double amount) throws IllegalArgumentException {
         BankAccount fromAccount = this;
         if (fromAccount == toAccount) {
             throw new IllegalArgumentException("Cannot transfer to the same account.");
@@ -71,9 +71,5 @@ public class BankAccount {
 
     public String getAccountName() {
     return accountName;
-    }
-
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
     }
 }

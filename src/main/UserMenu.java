@@ -3,7 +3,6 @@ package main;
 import java.util.ArrayList;
 
 public class UserMenu extends Menu {
-
     public UserMenu(SharedMenuState state) {
         super(state, "Welcome to the 237 Bank App!");
         configureOptions();
@@ -57,25 +56,22 @@ public class UserMenu extends Menu {
     }
 
     private void performDeposit() {
-        double depositAmount = -1;
-        while (depositAmount < 0) {
-            System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
+        System.out.print("How much would you like to deposit: ");
+        double depositAmount = keyboardInput.nextInt();
+        try {
+            state.getSelectedBankAccount().deposit(depositAmount);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
-        state.getSelectedBankAccount().deposit(depositAmount);
     }
 
     private void performWithdraw() {
-        double withdrawAmount = -1;
-        while (withdrawAmount <= 0) {
-            System.out.print("How much would you like to withdraw: ");
-            withdrawAmount = keyboardInput.nextDouble();
-        }
-
+        System.out.print("How much would you like to withdraw: ");
+        double withdrawAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().withdraw(withdrawAmount);
         } catch (IllegalArgumentException e) {
-            System.out.println("Invalid withdrawal amount.");
+            System.out.println(e.getMessage());
         }
     }
 
