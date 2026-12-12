@@ -10,7 +10,7 @@ public class Bank {
         createInitialAdminAccount();
     }
 
-    private void createInitialAdminAccount() {
+    private void createInitialAdminAccount() throws IllegalArgumentException{
         UserAccount account = new UserAccount("root","root",true);
         accounts.add(account);
     }
@@ -18,16 +18,16 @@ public class Bank {
     public UserAccount createUserAccount(String accountName) {
         UserAccount newAccount = new UserAccount(accountName, false);
         if (checkAccountNameNotUnique(accountName)) {
-            throw new IllegalStateException(accountName + " already exists");
+            throw new IllegalArgumentException(accountName + " already exists");
         }
         accounts.add(newAccount);
         return newAccount;
     }
 
-    public UserAccount createUserAccount(String accountName, String password) {
+    public UserAccount createUserAccount(String accountName, String password) throws IllegalArgumentException {
         UserAccount newAccount = new UserAccount(accountName, password, false);
         if (checkAccountNameNotUnique(accountName)) {
-            throw new IllegalStateException(accountName + " already exists");
+            throw new IllegalArgumentException(accountName + " already exists");
         }
         accounts.add(newAccount);
         return newAccount;
@@ -44,7 +44,7 @@ public class Bank {
         return !accountNameUnique;
     }
 
-    public UserAccount getAccount(int index) {
+    public UserAccount getAccount(int index) throws IndexOutOfBoundsException {
         if (index < 0 || index > accounts.size()) {
             throw new IndexOutOfBoundsException("Index must be between 0 and " + (accounts.size() - 1));
         }

@@ -23,9 +23,10 @@ public class UserAccount {
         createBankAccount();
     }
 
-    public void createBankAccount() {
+    public BankAccount createBankAccount() {
         BankAccount newAccount = new BankAccount();
         bankAccounts.add(newAccount);
+        return newAccount;
     }
 
     public BankAccount getAccount(int index) {
@@ -35,6 +36,13 @@ public class UserAccount {
         return bankAccounts.get(index);
     }
 
+    public double calculateTotalBalance() {
+        double total = 0;
+        for (BankAccount account : bankAccounts) {
+            total += account.getBalance();
+        }
+        return total;
+    }
     public void promoteUser(UserAccount other) {
         if (!this.isAdmin) {
             throw new IllegalStateException("Calling user account is not an admin");
@@ -44,6 +52,19 @@ public class UserAccount {
 
     public boolean isAdmin() {
         return isAdmin;
+    }
+
+    public void printBankAccountNames() {
+        System.out.println("---Your Bank Accounts---");
+        for (int i = 0; i < bankAccounts.size(); i++) {
+            System.out.println((i + 1) + ". " + bankAccounts.get(i).getAccountName());
+        }
+        System.out.println();
+    }
+
+    @Override
+    public String toString() {
+        return username;
     }
 
     public ArrayList<BankAccount> getBankAccounts() {

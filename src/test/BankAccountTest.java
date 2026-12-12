@@ -3,9 +3,10 @@ package test;
 import main.Bank;
 import main.BankAccount;
 import main.Transaction;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import main.UserAccount;
 import org.junit.jupiter.api.Test;
@@ -112,5 +113,112 @@ public class BankAccountTest {
         Transaction secondTransaction = new Transaction("deposit",20);
         assertEquals(firstTransaction,transactions.get(0));
         assertEquals(secondTransaction,transactions.get(1));
+    }
+    @Test
+    public void testDefaultAccountName() {
+        BankAccount account = new BankAccount();
+        assertEquals("Bank Account", account.getAccountName());
+    }
+
+    @Test
+    public void testRenameAccount() {
+        BankAccount account = new BankAccount();
+        account.renameAccount("Savings");
+        assertEquals("Savings", account.getAccountName());
+    }
+
+    @Test
+    public void testInvalidAccountName() {
+        BankAccount account = new BankAccount();
+        assertThrows(IllegalArgumentException.class, () -> account.renameAccount(""));
+
+        assertEquals("Bank Account", account.getAccountName());
+    }
+
+    @Test
+    public void testBalanceUnchangedAfterRename() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.renameAccount("Checking");
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testRenameMultipleAccounts() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.renameAccount("Checking");
+        secondAccount.renameAccount("Savings");
+
+        assertEquals("Checking", firstAccount.getAccountName());
+        assertEquals("Savings", secondAccount.getAccountName());
+    }
+    @Test
+    public void testSuccessfulTransfer() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(500);
+        firstAccount.transferMoney(secondAccount, 100);
+
+        assertEquals(400, firstAccount.getBalance(), 0.01);
+        assertEquals(100, secondAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testInsufficientBalanceWhenTransferringBetweenBankAccounts() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, 200));
+
+        assertEquals(100, firstAccount.getBalance(), 0.01);
+        assertEquals(0, secondAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testNegativeTransferAmount() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, -50));
+    }
+
+    @Test
+    public void testZeroTransferAmount() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, 0));
+    }
+
+    @Test
+    public void testTransferToSameAccount() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> account.transferMoney(account, 50));
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTotalBalanceUnchangedAfterTransfer() {
+        UserAccount user = new UserAccount("Account",false);
+
+        BankAccount firstAccount = user.getAccount(0);
+        BankAccount secondAccount = user.createBankAccount();
+
+        firstAccount.deposit(500);
+        secondAccount.deposit(200);
+
+        firstAccount.transferMoney(secondAccount, 100);
+
+        assertEquals(700, user.calculateTotalBalance(), 0.01);
     }
 }

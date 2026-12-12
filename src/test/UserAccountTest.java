@@ -70,4 +70,38 @@ public class UserAccountTest {
             fail();
         } catch (IllegalStateException _) {}
     }
+
+    @Test
+    public void testNewAccountTotalBalance() {
+        UserAccount user = new UserAccount("Account", false);
+
+        assertEquals(0, user.calculateTotalBalance(), 0.01);
+    }
+
+    @Test
+    public void testSingleAccountTotalBalance() {
+        UserAccount user = new UserAccount("Account", false);
+        user.getAccount(0).deposit(100);
+
+        assertEquals(100, user.calculateTotalBalance(), 0.01);
+    }
+
+    @Test
+    public void testMultipleAccountsTotalBalance() {
+        UserAccount user = new UserAccount("Account", false);
+        user.getAccount(0).deposit(100);
+        user.createBankAccount().deposit(200);
+
+        assertEquals(300, user.calculateTotalBalance(), 0.01);
+    }
+
+    @Test
+    public void testTotalBalanceAfterWithdrawal() {
+        UserAccount user = new UserAccount("Account", false);
+        user.getAccount(0).deposit(100);
+        user.createBankAccount().deposit(200);
+        user.getAccount(0).withdraw(50);
+
+        assertEquals(250, user.calculateTotalBalance(), 0.01);
+    }
 }
