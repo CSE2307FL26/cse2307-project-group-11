@@ -91,33 +91,35 @@ public class UserMenu extends Menu {
     }
 
     private void renameBankAccount() {
-        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
-
-        System.out.println("---Your Bank Accounts---");
-
-        for (int i = 0; i < accounts.size(); i++) {
-            System.out.println((i + 1) + ". " + accounts.get(i).getAccountName());
-        }
-
-        System.out.print("Which account would you like to rename? ");
-        int selection = keyboardInput.nextInt();
-        keyboardInput.nextLine();
-        if (selection < 1 || selection > accounts.size()) {
-            System.out.println("Invalid account selection.");
-            return;
-        }
-
-        BankAccount account = accounts.get(selection - 1);
+        BankAccount account = getBankAccountFromKeyboard();
         System.out.println("Current account name: " + account.getAccountName());
         System.out.print("Enter a new account name: ");
         String newName = keyboardInput.nextLine();
-
         try {
             account.renameAccount(newName);
-            System.out.println("Account renamed to: " + account.getAccountName());
+            System.out.println("Account renamed to: " + newName);
         } catch (IllegalArgumentException e) {
-            System.out.println("Invalid account name.");
+            System.out.println(e.getMessage());
         }
+        System.out.println();
+    }
+
+    private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException{
+        UserAccount user = state.getLoggedInUser();
+        user.printBankAccountNames();
+        BankAccount account = null;
+        while (account == null) {
+            System.out.print("Which account would you like to rename? ");
+            int selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+            if (selection < 1 || selection > user.getNumberOfBankAccounts()) {
+                System.out.println("Make a selection between 1 and " + user.getNumberOfBankAccounts());
+                System.out.println();
+                continue;
+            }
+            account = user.getAccount(selection - 1);
+        }
+        return account;
     }
 
 }
