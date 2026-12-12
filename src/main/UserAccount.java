@@ -54,6 +54,14 @@ public class UserAccount {
         return isAdmin;
     }
 
+    public void printBankAccountNames() {
+        System.out.println("---Your Bank Accounts---");
+        for (int i = 0; i < bankAccounts.size(); i++) {
+            System.out.println((i + 1) + ". " + bankAccounts.get(i).getAccountName());
+        }
+        System.out.println();
+    }
+
     public ArrayList<BankAccount> getBankAccounts() {
         return bankAccounts;
     }
