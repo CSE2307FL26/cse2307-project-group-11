@@ -38,12 +38,23 @@ public class UserMenu extends Menu {
             transferMoney();
             return MenuAction.CONTINUE;
         });
-        addOption("Display transaction history", () -> {
-            printTransactionHistory();
+        addOption("Display transaction history for selected account", () -> {
+            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
+            return MenuAction.CONTINUE;
+        });
+        addOption("Display transaction history for all accounts", () -> {
+            printTransactionHistoryOfAllAccounts();
             return MenuAction.CONTINUE;
         });
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
+    }
+
+    private void printTransactionHistoryOfAllAccounts() {
+        ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
+        for(BankAccount account : bankAccounts) {
+            printTransactionHistoryOfSingleAccount(account);
+        }
     }
 
     private void retrieveBalance() {
@@ -76,21 +87,24 @@ public class UserMenu extends Menu {
     }
 
     private void createBankAccount() {
-        state.getLoggedInUser().createBankAccount();
-
+        BankAccount account = state.getLoggedInUser().createBankAccount();
+        state.setSelectedBankAccount(account);
         System.out.println("New account created successfully!");
-        System.out.println("Total accounts: " + state.getBank().getAccountCount());
+        System.out.println("Total accounts: " + state.getLoggedInUser().getNumberOfBankAccounts());
+        System.out.println();
     }
 
-    private void printTransactionHistory() {
-        ArrayList<Transaction> transactions = state.getSelectedBankAccount().getTransactionHistory();
-        System.out.println("---Transaction History---");
+    private void printTransactionHistoryOfSingleAccount(BankAccount account) {
+        ArrayList<Transaction> transactions = account.getTransactionHistory();
+        System.out.println("---Transaction History for " + account + "---");
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
         }
+        System.out.println();
     }
 
     private void renameBankAccount() {
+        state.getLoggedInUser().printBankAccountNames();
         BankAccount account = getBankAccountFromKeyboard();
         System.out.println("Current account name: " + account.getAccountName());
         System.out.print("Enter a new account name: ");
@@ -106,7 +120,6 @@ public class UserMenu extends Menu {
 
     private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException{
         UserAccount user = state.getLoggedInUser();
-        user.printBankAccountNames();
         BankAccount account = null;
         while (account == null) {
             System.out.print("Which account would you like to rename? ");
@@ -158,6 +171,7 @@ public class UserMenu extends Menu {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+        System.out.println();
     }
 
 }
