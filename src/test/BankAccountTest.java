@@ -1,6 +1,10 @@
 package test;
 
-import main.*;
+import main.Bank;
+import main.BankAccount;
+import main.Transaction;
+import main.TransactionType;
+import main.UserAccount;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -218,5 +222,21 @@ public class BankAccountTest {
         firstAccount.transferMoney(secondAccount, 100);
 
         assertEquals(700, user.calculateTotalBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransactionHistoryWithDifferentTransactionTypes() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(50);
+        testAccount.withdraw(20);
+        testAccount.chargeFee(10);
+        ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
+
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount);
+        Transaction secondTransaction = new Transaction(TransactionType.WITHDRAW,20,testAccount,testAccount);
+        Transaction thirdTransaction = new Transaction(TransactionType.ADMIN_FEE, 10,testAccount,testAccount);
+        assertEquals(firstTransaction,transactions.get(0));
+        assertEquals(secondTransaction,transactions.get(1));
+        assertEquals(thirdTransaction,transactions.get(2));
     }
 }
