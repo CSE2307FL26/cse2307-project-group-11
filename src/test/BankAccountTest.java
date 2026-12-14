@@ -6,14 +6,11 @@ import main.Transaction;
 import main.TransactionType;
 import main.UserAccount;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BankAccountTest {
 
@@ -238,5 +235,27 @@ public class BankAccountTest {
         assertEquals(firstTransaction,transactions.get(0));
         assertEquals(secondTransaction,transactions.get(1));
         assertEquals(thirdTransaction,transactions.get(2));
+    }
+
+    @Test
+    public void testFrozenAccountCannotMakeDeposits() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class,() -> testAccount.deposit(100));
+    }
+
+    @Test
+    public void testFrozenAccountCannotMakeWithdraws() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(100);
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class,() -> testAccount.withdraw(10));
+    }
+    @Test
+    public void testFrozenAccountCanBeUnfrozen() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.freezeAccount();
+        testAccount.unfreezeAccount();
+        assertDoesNotThrow(() -> testAccount.deposit(10));
     }
 }
