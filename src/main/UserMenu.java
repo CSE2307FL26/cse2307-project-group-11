@@ -46,6 +46,10 @@ public class UserMenu extends Menu {
             printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
             return MenuAction.CONTINUE;
         });
+        addOption("Filter transaction history", () -> {
+            filterTransactionHistory();
+            return MenuAction.CONTINUE;
+        });
         addOption("Display transaction history for all accounts", () -> {
             printTransactionHistoryOfAllAccounts();
             return MenuAction.CONTINUE;
@@ -129,6 +133,75 @@ public class UserMenu extends Menu {
             System.out.println(transaction);
         }
         System.out.println();
+    }
+
+    private void filterTransactionHistory() {
+        BankAccount account = selectAccountForHistory();
+
+        if (account == null) {
+            return;
+        }
+
+        System.out.println("---Filter Transaction History---");
+        int i = 1;
+        for(TransactionType type : TransactionType.values())
+        {
+            System.out.println(i + ". " + type);
+            i++;
+        }
+
+        int selected = getSelection();
+        if(selected < 1 || selected > TransactionType.values().length)
+        {
+            System.out.println("Invalid Choice. Enter a value in range " + 1 + " through " + TransactionType.values().length);
+            return;
+        }
+
+        ArrayList<Transaction> transactions =
+                account.getTransactionsByType(TransactionType.values()[selected - 1]);
+
+        System.out.println("---Filtered Transaction History: "
+                + account.getAccountName() + " (Account "
+                + (state.getLoggedInUser().getBankAccounts()
+                .indexOf(account) + 1) + ")---");
+
+        if (transactions.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+    }
+
+    private BankAccount selectAccountForHistory() {
+        ArrayList<BankAccount> accounts =
+                state.getLoggedInUser().getBankAccounts();
+
+        System.out.println("---Your Bank Accounts---");
+
+        for (int i = 0; i < accounts.size(); i++) {
+            System.out.println((i + 1) + ". "
+                    + accounts.get(i).getAccountName()
+                    + " - $" + accounts.get(i).getBalance());
+        }
+
+        System.out.println((accounts.size() + 1) + ". Return to main menu");
+        System.out.print("Which account would you like to view? ");
+
+        int selection = keyboardInput.nextInt();
+
+        if (selection == accounts.size() + 1) {
+            return null;
+        }
+
+        if (selection < 1 || selection > accounts.size()) {
+            System.out.println("Invalid account selection.");
+            return null;
+        }
+
+        return accounts.get(selection - 1);
     }
 
     private void renameBankAccount() {

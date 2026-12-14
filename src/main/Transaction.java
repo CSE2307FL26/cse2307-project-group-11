@@ -43,6 +43,11 @@ public final class Transaction {
         return false;
     }
 
+    TransactionType transactionType()
+    {
+        return transactionType;
+    }
+
     private String formatTime() {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd-yyyy hh:mm:ss a");
         return dateTimeFormatter.format(timeOfTransaction);

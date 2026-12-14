@@ -101,6 +101,18 @@ public class BankAccount {
         return transactions;
     }
 
+    public ArrayList<Transaction> getTransactionsByType(TransactionType type) {
+    ArrayList<Transaction> filteredTransactions = new ArrayList<>();
+
+    for (Transaction transaction : transactions) {
+        if (type == transaction.transactionType()) {
+            filteredTransactions.add(transaction);
+        }
+    }
+
+    return filteredTransactions;
+    }
+
     public ArrayList<Loan> getDebts() {
         return debts;
     }
