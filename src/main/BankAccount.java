@@ -55,7 +55,8 @@ public class BankAccount {
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
-        transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
     }
 
     // Charged fees can go negative if needed
@@ -74,5 +75,10 @@ public class BankAccount {
 
     public String getAccountName() {
     return accountName;
+    }
+
+    @Override
+    public String toString() {
+        return accountName;
     }
 }
