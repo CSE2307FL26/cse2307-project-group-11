@@ -48,6 +48,10 @@ public class UserMenu extends Menu {
             printTransactionHistory();
             return MenuAction.CONTINUE;
         });
+        addOption("Filter transaction history", () -> {
+            filterTransactionHistory();
+            return MenuAction.CONTINUE;
+        });
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
 
@@ -91,11 +95,109 @@ public class UserMenu extends Menu {
     }
 
     private void printTransactionHistory() {
-        ArrayList<Transaction> transactions = state.getSelectedBankAccount().getTransactionHistory();
-        System.out.println("---Transaction History---");
+        BankAccount account = selectAccountForHistory();
+
+        if (account == null) {
+            return;
+        }
+
+        ArrayList<Transaction> transactions =
+                account.getTransactionHistory();
+
+        System.out.println("---Transaction History: "
+                + account.getAccountName() + " (Account "
+                + (state.getUserAccount().getBankAccounts()
+                .indexOf(account) + 1) + ")---");
+
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions found.");
+            return;
+        }
+
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
         }
+    }
+
+    private void filterTransactionHistory() {
+        BankAccount account = selectAccountForHistory();
+
+        if (account == null) {
+            return;
+        }
+
+        System.out.println("---Filter Transaction History---");
+        System.out.println("1. Deposits");
+        System.out.println("2. Withdrawals");
+        System.out.println("3. Outgoing transfers");
+        System.out.println("4. Incoming transfers");
+        System.out.println("5. Return to main menu");
+
+        System.out.print("Please make a selection: ");
+        int selection = keyboardInput.nextInt();
+
+        String type;
+
+        if (selection == 1) {
+            type = "deposit";
+        } else if (selection == 2) {
+            type = "withdrawal";
+        } else if (selection == 3) {
+            type = "transfer_out";
+        } else if (selection == 4) {
+            type = "transfer_in";
+        } else if (selection == 5) {
+            return;
+        } else {
+            System.out.println("Invalid selection.");
+            return;
+        }
+
+        ArrayList<Transaction> transactions =
+                account.getTransactionsByType(type);
+
+        System.out.println("---Filtered Transaction History: "
+                + account.getAccountName() + " (Account "
+                + (state.getUserAccount().getBankAccounts()
+                .indexOf(account) + 1) + ")---");
+
+        if (transactions.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+    }
+
+    private BankAccount selectAccountForHistory() {
+        ArrayList<BankAccount> accounts =
+                state.getUserAccount().getBankAccounts();
+
+        System.out.println("---Your Bank Accounts---");
+
+        for (int i = 0; i < accounts.size(); i++) {
+            System.out.println((i + 1) + ". "
+                    + accounts.get(i).getAccountName()
+                    + " - $" + accounts.get(i).getBalance());
+        }
+
+        System.out.println((accounts.size() + 1) + ". Return to main menu");
+        System.out.print("Which account would you like to view? ");
+
+        int selection = keyboardInput.nextInt();
+
+        if (selection == accounts.size() + 1) {
+            return null;
+        }
+
+        if (selection < 1 || selection > accounts.size()) {
+            System.out.println("Invalid account selection.");
+            return null;
+        }
+
+        return accounts.get(selection - 1);
     }
 
     private void renameBankAccount() {
