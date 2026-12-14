@@ -4,9 +4,12 @@ public enum TransactionType {
     WITHDRAW("Withdraw"),
     DEPOSIT("Deposit"),
     ADMIN_FEE("Admin Fee"),
-    MONEY_TRANSFER("Money Transfer");
+    MONEY_TRANSFER("Money Transfer"),
+    LOAN_PAYMENT("Loan Payment"),
+    LOAN_BORROW("Loan Borrow");
 
     private final String name;
+
     TransactionType(String name) {
         this.name = name;
     }

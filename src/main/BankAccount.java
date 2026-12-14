@@ -8,11 +8,13 @@ public class BankAccount {
     private String accountName;
     private boolean isFrozen;
     private final ArrayList<Transaction> transactions;
+    private final ArrayList<Loan> debts;
 
     public BankAccount() {
         this.balance = 0;
         this.accountName = "Bank Account";
         this.transactions = new ArrayList<>();
+        this.debts = new ArrayList<>();
         this.isFrozen = false;
     }
 
@@ -36,6 +38,31 @@ public class BankAccount {
         }
         balance -= amount;
         transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
+    }
+
+    public void loanPayment(Loan loan, double amount) {
+        if (loan == null || loan.getAccount() != this) {
+            throw new IllegalArgumentException("Loan does not belong to this account.");
+        }
+        if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
+            throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
+        }
+        balance -= amount;
+        transactions.add(new Transaction(TransactionType.LOAN_PAYMENT, amount, this, this));
+    }
+
+    public void loanBorrow(Loan loan, double amount) throws IllegalArgumentException {
+        if (loan == null || loan.getAccount() != this) {
+            throw new IllegalArgumentException("Loan does not belong to this account.");
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Must enter a positive value");
+        }
+        balance += amount;
+        if (!debts.contains(loan)) {
+            debts.add(loan);
+        }
+        transactions.add(new Transaction(TransactionType.LOAN_BORROW, amount, this, this));
     }
 
     public void renameAccount(String newName) throws IllegalArgumentException, IllegalStateException{
@@ -65,7 +92,8 @@ public class BankAccount {
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
-        transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
     }
 
     // Charged fees can go negative if needed
@@ -89,7 +117,20 @@ public class BankAccount {
         return transactions;
     }
 
+    public ArrayList<Loan> getDebts() {
+        return debts;
+    }
+
+    void removeDebt(Loan loan) {
+        debts.remove(loan);
+    }
+
     public String getAccountName() {
-    return accountName;
+        return accountName;
+    }
+
+    @Override
+    public String toString() {
+        return accountName;
     }
 }

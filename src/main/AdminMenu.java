@@ -18,6 +18,10 @@ public class AdminMenu extends Menu {
             promoteUserPrompt();
             return Menu.MenuAction.CONTINUE;
         });
+        addOption("View all user accounts", () -> {
+            viewAllUserAccounts();
+            return Menu.MenuAction.CONTINUE;
+        });
         addOption("Log out", () -> Menu.MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
     }
@@ -31,6 +35,23 @@ public class AdminMenu extends Menu {
             keyboardInput.nextLine();
         }
         targetBankAccount.chargeFee(feeAmount);
+    }
+
+    private void viewAllUserAccounts() {
+        ArrayList<UserAccount> users = state.getBank().getAllAccounts();
+
+        System.out.println("---All User Accounts---");
+        for (UserAccount user : users) {
+            System.out.println("User: " + user.getUsername());
+
+            ArrayList<BankAccount> bankAccounts = user.getBankAccounts();
+            for (int i = 0; i < bankAccounts.size(); i++) {
+                BankAccount bankAccount = bankAccounts.get(i);
+                System.out.println("  " + (i + 1) + ". " + bankAccount.getAccountName()
+                        + " - $" + bankAccount.getBalance());
+            }
+        }
+        System.out.println();
     }
 
     private void promoteUserPrompt() {
