@@ -134,4 +134,35 @@ public class UserAccountTest {
         user.createBankAccount().chargeFee(10);
         assertThrows(IllegalStateException.class, () -> user.deleteAccount(1));
     }
+
+    @Test
+    public void testSuccessfulPasswordChange() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        user.changePassword("1234", "5678");
+        assertEquals("5678", user.getPassword());
+    }
+
+    @Test
+    public void testIncorrectCurrentPassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("wrong", "5678"));
+        assertEquals("1234", user.getPassword());
+    }
+
+    @Test
+    public void testEmptyNewPassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("1234", ""));
+        assertEquals("1234", user.getPassword());
+    }
+
+    @Test
+    public void testSamePassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("1234", "1234"));
+        assertEquals("1234", user.getPassword());
+    }
 }

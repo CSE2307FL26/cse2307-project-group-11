@@ -93,6 +93,19 @@ public class UserAccount {
         return password;
     }
 
+    public void changePassword(String currentPassword, String newPassword) {
+        if (!password.equals(currentPassword)) {
+            throw new IllegalArgumentException("Incorrect current password.");
+        }
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new IllegalArgumentException("New password cannot be empty.");
+        }
+        if (password.equals(newPassword)) {
+            throw new IllegalArgumentException("New password must be different from the current password.");
+        }
+        this.password = newPassword;
+    }
+
     public int getNumberOfBankAccounts() {
         return bankAccounts.size();
     }
