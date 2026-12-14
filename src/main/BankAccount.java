@@ -40,29 +40,27 @@ public class BankAccount {
         transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
     }
 
-    public void loanPayment(Loan loan, double amount) {
+    public void loanPayment(Loan loan, double amount) throws IllegalArgumentException, IllegalStateException {
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
         if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
             throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
         balance -= amount;
         transactions.add(new Transaction(TransactionType.LOAN_PAYMENT, amount, this, this));
     }
 
-    public void loanBorrow(Loan loan, double amount) throws IllegalArgumentException {
-        if (loan == null || loan.getAccount() != this) {
-            throw new IllegalArgumentException("Loan does not belong to this account.");
+    public void loanBorrow(double principal, double interestRate) throws IllegalArgumentException, IllegalStateException {
+        if(isFrozen) {
+            throw new IllegalStateException("This account is frozen");
         }
-        if (!Double.isFinite(amount) || amount <= 0) {
-            throw new IllegalArgumentException("Must enter a positive value");
-        }
-        balance += amount;
-        if (!debts.contains(loan)) {
-            debts.add(loan);
-        }
-        transactions.add(new Transaction(TransactionType.LOAN_BORROW, amount, this, this));
+        balance += principal;
+        debts.add(new Loan(principal,interestRate,this));
+        transactions.add(new Transaction(TransactionType.LOAN_BORROW, principal, this, this));
     }
 
     public void renameAccount(String newName) throws IllegalArgumentException, IllegalStateException{

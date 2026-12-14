@@ -258,4 +258,11 @@ public class BankAccountTest {
         testAccount.unfreezeAccount();
         assertDoesNotThrow(() -> testAccount.deposit(10));
     }
+
+    @Test
+    public void testFrozenAccountCannotTakeOutLoans() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.loanBorrow(100,10));
+    }
 }
