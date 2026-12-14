@@ -32,10 +32,10 @@ public class Loan {
         this.owed = principal;
         this.monthlyInterestRatePercent = monthlyInterestRatePercent;
         this.account = account;
-        this.currentTimeMillis = currentTimeMillis == null // This is important so we can make tests for the interest
+        this.currentTimeMillis = currentTimeMillis == null
                 ? System::currentTimeMillis
                 : currentTimeMillis;
-        this.timeStart = currentTimeMillis.getAsLong();
+        this.timeStart = this.currentTimeMillis.getAsLong();
         this.lastInterval = timeStart;
         account.loanBorrow(this, principal);
     }
@@ -62,8 +62,19 @@ public class Loan {
         return account;
     }
 
+    public double getMonthlyInterestRate() {
+        return monthlyInterestRatePercent;
+    }
+
     public boolean isPaidOff() {
         return getOwed() <= 0;
+    }
+
+    @Override
+    public String toString() {
+        return "$" + String.format("%.2f", getOwed())
+                + " owed at " + String.format("%.2f", monthlyInterestRatePercent)
+                + "% monthly interest";
     }
 
     // used to pay off a loan, returns true if successfully paid in full
