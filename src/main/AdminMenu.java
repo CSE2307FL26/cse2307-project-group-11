@@ -14,12 +14,67 @@ public class AdminMenu extends Menu {
             chargeFee();
             return Menu.MenuAction.CONTINUE;
         });
+        addOption("Add time based fee", () -> {
+            addTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
+        });
+        addOption("Remove time based fee", () -> {
+            removeTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
+        });
         addOption("Promote User", () -> {
             promoteUserPrompt();
             return Menu.MenuAction.CONTINUE;
         });
         addOption("Log out", () -> Menu.MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
+    }
+
+    private void addTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+
+        System.out.print("How much should the fee be: ");
+        double feeAmount = keyboardInput.nextDouble();
+        System.out.print("How many seconds between fees: ");
+        double intervalSeconds = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+
+        try {
+            if (!Double.isFinite(intervalSeconds) || intervalSeconds <= 0) {
+                throw new IllegalArgumentException("Fee interval must be a positive finite number of seconds.");
+            }
+            new TimeBasedFee(feeAmount, (long) (intervalSeconds * 1000), reason, targetBankAccount);
+            System.out.println("Time based fee added successfully.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
+    }
+
+    private void removeTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        ArrayList<TimeBasedFee> fees = targetBankAccount.getTimeBasedFees();
+
+        if (fees.isEmpty()) {
+            System.out.println("This account has no time-based fees.");
+            System.out.println();
+            return;
+        }
+
+        System.out.println("---Time Based Fees---");
+        for (int i = 0; i < fees.size(); i++) {
+            System.out.println((i + 1) + ": " + fees.get(i));
+        }
+
+        System.out.print("Which fee would you like to remove: ");
+        int selection = getSelection(fees.size());
+        TimeBasedFee fee = fees.get(selection - 1);
+
+        targetBankAccount.removeTimeBasedFee(fee);
+        System.out.println("Time based fee removed successfully.");
+        System.out.println();
     }
 
     private void chargeFee() {
@@ -30,7 +85,14 @@ public class AdminMenu extends Menu {
             feeAmount = keyboardInput.nextInt();
             keyboardInput.nextLine();
         }
-        targetBankAccount.chargeFee(feeAmount);
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+        try {
+            targetBankAccount.chargeFee(feeAmount, reason);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private void promoteUserPrompt() {
