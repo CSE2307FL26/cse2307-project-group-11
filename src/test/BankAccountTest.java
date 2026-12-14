@@ -4,11 +4,15 @@ import main.Bank;
 import main.BankAccount;
 import main.Transaction;
 import main.AccountTransfer;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import main.TransactionType;
 import main.UserAccount;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -99,7 +103,7 @@ public class BankAccountTest {
         testAccount.deposit(50);
         ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
 
-        Transaction firstTransaction = new Transaction("deposit",50);
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount);
         assertEquals(firstTransaction,transactions.get(0));
     }
     @Test
@@ -109,8 +113,8 @@ public class BankAccountTest {
         testAccount.deposit(20);
         ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
 
-        Transaction firstTransaction = new Transaction("deposit",50);
-        Transaction secondTransaction = new Transaction("deposit",20);
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50, testAccount, testAccount);
+        Transaction secondTransaction = new Transaction(TransactionType.DEPOSIT,20, testAccount, testAccount);
         assertEquals(firstTransaction,transactions.get(0));
         assertEquals(secondTransaction,transactions.get(1));
     }
@@ -123,7 +127,7 @@ public class BankAccountTest {
         ArrayList<Transaction> transactions =
                 testAccount.getTransactionHistory();
 
-        Transaction withdrawal = new Transaction("withdrawal", 30);
+        Transaction withdrawal = new Transaction(TransactionType.WITHDRAW,50,testAccount,testAccount);
 
         assertEquals(2, transactions.size());
         assertEquals(withdrawal, transactions.get(1));
@@ -139,8 +143,8 @@ public class BankAccountTest {
                 testAccount.getTransactionsByType("withdrawal");
 
         assertEquals(2, transactions.size());
-        assertEquals(new Transaction("withdrawal", 30), transactions.get(0));
-        assertEquals(new Transaction("withdrawal", 20), transactions.get(1));
+        assertEquals(new Transaction(TransactionType.WITHDRAW,30,testAccount,testAccount), transactions.get(0));
+        assertEquals(new Transaction(TransactionType.WITHDRAW,20,testAccount,testAccount), transactions.get(1));
     }
 
     @Test
@@ -175,12 +179,12 @@ public class BankAccountTest {
                 testAccount.getTransactionsByType("deposit");
 
         assertEquals(2, transactions.size());
-        assertEquals(new Transaction("deposit", 100), transactions.get(0));
-        assertEquals(new Transaction("deposit", 50), transactions.get(1));
+        assertEquals(new Transaction(TransactionType.DEPOSIT,100,testAccount,testAccount), transactions.get(0));
+        assertEquals(new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount), transactions.get(1));
     }
 
     @Test
-    public void testFilterOutgoingTransfers() {
+    public void testFilterTransfers() {
         BankAccount fromAccount = new BankAccount();
         BankAccount toAccount = new BankAccount();
 
@@ -191,23 +195,7 @@ public class BankAccountTest {
                 fromAccount.getTransactionsByType("transfer_out");
 
         assertEquals(1, transactions.size());
-        assertEquals(new Transaction("transfer_out", 30),
-                transactions.get(0));
-    }
-
-    @Test
-    public void testFilterIncomingTransfers() {
-        BankAccount fromAccount = new BankAccount();
-        BankAccount toAccount = new BankAccount();
-
-        fromAccount.deposit(100);
-        AccountTransfer.transferMoney(fromAccount, toAccount, 30);
-
-        ArrayList<Transaction> transactions =
-                toAccount.getTransactionsByType("transfer_in");
-
-        assertEquals(1, transactions.size());
-        assertEquals(new Transaction("transfer_in", 30),
+        assertEquals(new Transaction(TransactionType.MONEY_TRANSFER, 30, fromAccount, toAccount),
                 transactions.get(0));
     }
 
@@ -223,14 +211,135 @@ public class BankAccountTest {
         assertEquals(1,
                 account1.getTransactionsByType("deposit").size());
 
-        assertEquals(new Transaction("deposit", 100),
+        assertEquals(new Transaction(TransactionType.DEPOSIT, 100, account1, account1),
                 account1.getTransactionsByType("deposit").get(0));
 
-        assertEquals(new Transaction("deposit", 200),
+        assertEquals(new Transaction(TransactionType.DEPOSIT, 200, account2, account2),
                 account2.getTransactionsByType("deposit").get(0));
 
-        assertEquals(0,
-                account2.getTransactionsByType("withdrawal").size());
+        assertEquals(0, account2.getTransactionsByType("withdrawal").size());
+    }
+    public void testDefaultAccountName() {
+        BankAccount account = new BankAccount();
+        assertEquals("Bank Account", account.getAccountName());
+    }
+
+    @Test
+    public void testRenameAccount() {
+        BankAccount account = new BankAccount();
+        account.renameAccount("Savings");
+        assertEquals("Savings", account.getAccountName());
+    }
+
+    @Test
+    public void testInvalidAccountName() {
+        BankAccount account = new BankAccount();
+        assertThrows(IllegalArgumentException.class, () -> account.renameAccount(""));
+
+        assertEquals("Bank Account", account.getAccountName());
+    }
+
+    @Test
+    public void testBalanceUnchangedAfterRename() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.renameAccount("Checking");
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testRenameMultipleAccounts() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.renameAccount("Checking");
+        secondAccount.renameAccount("Savings");
+
+        assertEquals("Checking", firstAccount.getAccountName());
+        assertEquals("Savings", secondAccount.getAccountName());
+    }
+    @Test
+    public void testSuccessfulTransfer() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(500);
+        firstAccount.transferMoney(secondAccount, 100);
+
+        assertEquals(400, firstAccount.getBalance(), 0.01);
+        assertEquals(100, secondAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testInsufficientBalanceWhenTransferringBetweenBankAccounts() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, 200));
+
+        assertEquals(100, firstAccount.getBalance(), 0.01);
+        assertEquals(0, secondAccount.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testNegativeTransferAmount() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        firstAccount.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, -50));
+    }
+
+    @Test
+    public void testZeroTransferAmount() {
+        BankAccount firstAccount = new BankAccount();
+        BankAccount secondAccount = new BankAccount();
+
+        assertThrows(IllegalArgumentException.class, () -> firstAccount.transferMoney(secondAccount, 0));
+    }
+
+    @Test
+    public void testTransferToSameAccount() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class, () -> account.transferMoney(account, 50));
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTotalBalanceUnchangedAfterTransfer() {
+        UserAccount user = new UserAccount("Account",false);
+
+        BankAccount firstAccount = user.getAccount(0);
+        BankAccount secondAccount = user.createBankAccount();
+
+        firstAccount.deposit(500);
+        secondAccount.deposit(200);
+
+        firstAccount.transferMoney(secondAccount, 100);
+
+        assertEquals(700, user.calculateTotalBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransactionHistoryWithDifferentTransactionTypes() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(50);
+        testAccount.withdraw(20);
+        testAccount.chargeFee(10);
+        ArrayList<Transaction> transactions = testAccount.getTransactionHistory();
+
+        Transaction firstTransaction = new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount);
+        Transaction secondTransaction = new Transaction(TransactionType.WITHDRAW,20,testAccount,testAccount);
+        Transaction thirdTransaction = new Transaction(TransactionType.ADMIN_FEE, 10,testAccount,testAccount);
+        assertEquals(firstTransaction,transactions.get(0));
+        assertEquals(secondTransaction,transactions.get(1));
+        assertEquals(thirdTransaction,transactions.get(2));
     }
 }
 

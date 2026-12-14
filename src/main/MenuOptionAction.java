@@ -1,6 +1,6 @@
 package main;
 
 @FunctionalInterface
-interface MenuOptionAction {
+public interface MenuOptionAction {
     Menu.MenuAction execute();
 }

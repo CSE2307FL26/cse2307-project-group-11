@@ -3,20 +3,22 @@ package main;
 import java.util.ArrayList;
 
 public class UserAccount {
-    private final String accountName;
     private final ArrayList<BankAccount> bankAccounts;
+    private final String username;
+    private String password;
     private boolean isAdmin;
 
-    public UserAccount(String accountName) {
-        this.accountName = accountName;
+    public UserAccount(String username, boolean isAdmin) {
+        this.username = username;
         this.bankAccounts = new ArrayList<>();
-        this.isAdmin = false;
+        this.password = "1234";
+        this.isAdmin = isAdmin;
         createBankAccount();
     }
-
-    public UserAccount(String accountName, boolean isAdmin) {
-        this.accountName = accountName;
+    public UserAccount(String username, String password, boolean isAdmin) {
+        this.username = username;
         this.bankAccounts = new ArrayList<>();
+        this.password = password;
         this.isAdmin = isAdmin;
         createBankAccount();
     }
@@ -34,6 +36,13 @@ public class UserAccount {
         return bankAccounts.get(index);
     }
 
+    public double calculateTotalBalance() {
+        double total = 0;
+        for (BankAccount account : bankAccounts) {
+            total += account.getBalance();
+        }
+        return total;
+    }
     public void promoteUser(UserAccount other) {
         if (!this.isAdmin) {
             throw new IllegalStateException("Calling user account is not an admin");
@@ -41,15 +50,50 @@ public class UserAccount {
         other.isAdmin = true;
     }
 
+    public void deleteAccount(int index) throws IndexOutOfBoundsException, IllegalStateException {
+        if (index < 0 || index >= bankAccounts.size()) {
+            throw new IndexOutOfBoundsException("Index must be between 0 and " + bankAccounts.size());
+        }
+        if (bankAccounts.size() == 1) {
+            throw new IllegalStateException("A user must have at least one bank account");
+        }
+        BankAccount selectedAccount = bankAccounts.get(index);
+        if(selectedAccount.getBalance() != 0) {
+            throw new IllegalStateException(selectedAccount + " has a non-zero balance");
+        }
+        bankAccounts.remove(index);
+    }
+
     public boolean isAdmin() {
         return isAdmin;
+    }
+
+    public void printBankAccountNames() {
+        System.out.println("---Your Bank Accounts---");
+        for (int i = 0; i < bankAccounts.size(); i++) {
+            System.out.println((i + 1) + ". " + bankAccounts.get(i).getAccountName());
+        }
+        System.out.println();
+    }
+
+    @Override
+    public String toString() {
+        return username;
     }
 
     public ArrayList<BankAccount> getBankAccounts() {
         return bankAccounts;
     }
 
-    public String getAccountName() {
-        return accountName;
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public int getNumberOfBankAccounts() {
+        return bankAccounts.size();
     }
 }
