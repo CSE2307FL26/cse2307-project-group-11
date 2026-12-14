@@ -7,7 +7,7 @@ public record Transaction(TransactionType transactionType, double transactionAmo
     public String toString() {
         String defaultString = "Type: " + transactionType + " Amount: " + transactionAmount;
         return switch (transactionType) {
-            case DEPOSIT, WITHDRAW, ADMIN_FEE -> defaultString;
+            case DEPOSIT, WITHDRAW, ADMIN_FEE, LOAN_PAYMENT, LOAN_BORROW -> defaultString;
             case MONEY_TRANSFER -> defaultString + " From: " + fromAccount + " To: " + toAccount;
         };
     }
