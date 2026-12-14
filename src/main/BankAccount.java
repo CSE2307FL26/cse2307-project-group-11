@@ -6,6 +6,7 @@ public class BankAccount {
 
     private double balance;
     private String accountName;
+    private boolean isFrozen;
     private final ArrayList<Transaction> transactions;
     private final ArrayList<Loan> debts;
     private final ArrayList<TimeBasedFee> timeBasedFees;
@@ -14,38 +15,51 @@ public class BankAccount {
         this.balance = 0;
         this.accountName = "Bank Account";
         this.transactions = new ArrayList<>();
+        this.isFrozen = false;
         this.debts = new ArrayList<>();
         this.timeBasedFees = new ArrayList<>();
     }
 
     public void deposit(double amount) throws IllegalArgumentException {
-        if (amount > 0) {
-            balance += amount;
-            transactions.add(new Transaction(TransactionType.DEPOSIT, amount, this, this));
-        } else {
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
+        if (amount <= 0) {
             throw new IllegalArgumentException("Must enter a positive value");
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
+
+        balance += amount;
+        transactions.add(new Transaction(TransactionType.DEPOSIT, amount, this, this));
     }
 
-    public void withdraw(double amount) {
-        if (amount > 0 && amount <= balance) {
-            balance -= amount;
-            transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
-        } else {
+    public void withdraw(double amount) throws IllegalArgumentException, IllegalStateException {
+        if (amount <= 0 || amount > balance) {
             throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
+        balance -= amount;
+        transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
+
     }
 
     public void loanPayment(Loan loan, double amount) {
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
         if (amount > loan.getOwed()) {
             amount = loan.getOwed();
         }
         balance -= amount;
         loan.makeLoanPayment(amount);
-        if(loan.isPaidOff()) {
+        if (loan.isPaidOff()) {
             debts.remove(loan);
         }
         transactions.add(new Transaction(TransactionType.LOAN_PAYMENT, amount, this, this));
@@ -55,38 +69,49 @@ public class BankAccount {
         if (!Double.isFinite(principal) || principal <= 0) {
             throw new IllegalArgumentException("The Principle must be a positive finite number");
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
         balance += principal;
-        Loan newLoan = new Loan(principal,interestRate,this);
+        Loan newLoan = new Loan(principal, interestRate, this);
         debts.add(newLoan);
         transactions.add(new Transaction(TransactionType.LOAN_BORROW, principal, this, this));
         return newLoan;
     }
 
-    public void renameAccount(String newName) {
+    public void renameAccount(String newName) throws IllegalArgumentException, IllegalStateException {
         if (newName == null || newName.isBlank()) {
             throw new IllegalArgumentException("Invalid account name.");
+        }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
         }
         this.accountName = newName;
     }
 
-    public void transferMoney(BankAccount toAccount, double amount) throws IllegalArgumentException {
+    public void transferMoney(BankAccount toAccount, double amount)
+            throws IllegalArgumentException, IllegalStateException {
         BankAccount fromAccount = this;
         if (fromAccount == toAccount) {
             throw new IllegalArgumentException("Cannot transfer to the same account.");
         }
-
+        if (fromAccount.isFrozen || toAccount.isFrozen) {
+            throw new IllegalStateException("Cannot transfer money out or into a frozen account");
+        }
         if (!Double.isFinite(amount) || amount <= 0) {
             throw new IllegalArgumentException("Invalid transfer amount.");
         }
-
         if (amount > fromAccount.balance) {
             throw new IllegalArgumentException("Insufficient balance.");
+        }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
         }
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
-        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
-        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER, amount, fromAccount, toAccount));
+        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER, amount, fromAccount, toAccount));
     }
 
     // Charged fees can go negative if needed
@@ -125,6 +150,14 @@ public class BankAccount {
         }
     }
 
+    public void freezeAccount() {
+        isFrozen = true;
+    }
+
+    public void unfreezeAccount() {
+        isFrozen = false;
+    }
+
     public double getBalance() {
         updateTimeBasedFees();
         return this.balance;
@@ -136,15 +169,15 @@ public class BankAccount {
     }
 
     public ArrayList<Transaction> getTransactionsByType(TransactionType type) {
-    ArrayList<Transaction> filteredTransactions = new ArrayList<>();
+        ArrayList<Transaction> filteredTransactions = new ArrayList<>();
 
-    for (Transaction transaction : transactions) {
-        if (type == transaction.transactionType()) {
-            filteredTransactions.add(transaction);
+        for (Transaction transaction : transactions) {
+            if (type == transaction.transactionType()) {
+                filteredTransactions.add(transaction);
+            }
         }
-    }
 
-    return filteredTransactions;
+        return filteredTransactions;
     }
 
     public ArrayList<Loan> getDebts() {
