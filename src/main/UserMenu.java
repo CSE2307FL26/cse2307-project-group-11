@@ -50,13 +50,25 @@ public class UserMenu extends Menu {
             printTransactionHistoryOfAllAccounts();
             return MenuAction.CONTINUE;
         });
+        addOption("View debts", () -> {
+            printDebts();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Take out a loan", () -> {
+            takeOutLoan();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Pay off a loan", () -> {
+            payOffLoan();
+            return MenuAction.CONTINUE;
+        });
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
 
     private void printTransactionHistoryOfAllAccounts() {
         ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
-        for(BankAccount account : bankAccounts) {
+        for (BankAccount account : bankAccounts) {
             printTransactionHistoryOfSingleAccount(account);
         }
     }
@@ -92,7 +104,7 @@ public class UserMenu extends Menu {
 
     private void deleteBankAccount() {
         state.getLoggedInUser().printBankAccountNames();
-        System.out.print("Which account would you like to delete:" );
+        System.out.print("Which account would you like to delete:");
         int selection = keyboardInput.nextInt();
         keyboardInput.nextLine();
         try {
@@ -138,7 +150,7 @@ public class UserMenu extends Menu {
         System.out.println();
     }
 
-    private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException{
+    private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException {
         UserAccount user = state.getLoggedInUser();
         BankAccount account = null;
         while (account == null) {
@@ -162,6 +174,79 @@ public class UserMenu extends Menu {
             account = user.getAccount(selection - 1);
         }
         return account;
+    }
+
+    private void printDebts() {
+        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
+        boolean hasDebts = false;
+
+        for (BankAccount account : accounts) {
+            ArrayList<Loan> debts = account.getDebts();
+            if (!debts.isEmpty()) {
+                hasDebts = true;
+                System.out.println("Account: " + account.getAccountName());
+                for (int i = 0; i < debts.size(); i++) {
+                    Loan loan = debts.get(i);
+                    System.out.println((i + 1) + ": " + loan);
+                }
+            }
+        }
+
+        if (!hasDebts) {
+            System.out.println("You have no debts.");
+        }
+        System.out.println();
+    }
+
+    private void takeOutLoan() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.print("How much would you like to borrow: ");
+        double principal = keyboardInput.nextDouble();
+        System.out.print("What is the monthly interest rate (percent): ");
+        double interestRate = keyboardInput.nextDouble();
+
+        try {
+            new Loan(principal, interestRate, account);
+            System.out.println("Loan created successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
+    }
+
+    private void payOffLoan() {
+        BankAccount account = state.getSelectedBankAccount();
+        ArrayList<Loan> debts = account.getDebts();
+
+        if (debts.isEmpty()) {
+            System.out.println("This account has no debts.");
+            return;
+        }
+
+        System.out.println("---Your Loans---");
+        for (int i = 0; i < debts.size(); i++) {
+            Loan loan = debts.get(i);
+            System.out.println((i + 1) + ". " + loan);
+        }
+
+        System.out.print("Which loan would you like to pay: ");
+        int selection = keyboardInput.nextInt();
+        if (selection < 1 || selection > debts.size()) {
+            System.out.println("Invalid loan selection.");
+            return;
+        }
+
+        System.out.print("How much would you like to pay: ");
+        double amount = keyboardInput.nextDouble();
+
+        try {
+            Loan loan = debts.get(selection - 1);
+            loan.payOff(account, amount);
+            System.out.println("Payment completed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
     }
 
     private void transferMoney() {
@@ -195,7 +280,7 @@ public class UserMenu extends Menu {
         double amount = keyboardInput.nextDouble();
 
         try {
-            accounts.get(from-1).transferMoney(accounts.get(to - 1), amount);
+            accounts.get(from - 1).transferMoney(accounts.get(to - 1), amount);
             System.out.println("Transfer completed successfully!");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());

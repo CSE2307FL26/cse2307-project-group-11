@@ -27,6 +27,7 @@ public final class Transaction {
         return switch (transactionType) {
             case DEPOSIT, WITHDRAW, ADMIN_FEE -> defaultString;
             case MONEY_TRANSFER -> defaultString + "\t| From: " + fromAccount + "\t| To: " + toAccount;
+            default -> defaultString;
         };
     }
 
