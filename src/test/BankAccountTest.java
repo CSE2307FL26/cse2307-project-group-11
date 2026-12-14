@@ -140,7 +140,7 @@ public class BankAccountTest {
         testAccount.withdraw(20);
 
         ArrayList<Transaction> transactions =
-                testAccount.getTransactionsByType("withdrawal");
+                testAccount.getTransactionsByType(TransactionType.WITHDRAW);
 
         assertEquals(2, transactions.size());
         assertEquals(new Transaction(TransactionType.WITHDRAW,30,testAccount,testAccount), transactions.get(0));
@@ -153,7 +153,7 @@ public class BankAccountTest {
         testAccount.deposit(100);
 
         ArrayList<Transaction> transactions =
-                testAccount.getTransactionsByType("withdrawal");
+                testAccount.getTransactionsByType(TransactionType.WITHDRAW);
 
         assertEquals(0, transactions.size());
     }
@@ -163,7 +163,7 @@ public class BankAccountTest {
         BankAccount testAccount = new BankAccount();
 
         ArrayList<Transaction> transactions =
-                testAccount.getTransactionsByType("deposit");
+                testAccount.getTransactionsByType(TransactionType.DEPOSIT);
 
         assertEquals(0, transactions.size());
     }
@@ -176,7 +176,7 @@ public class BankAccountTest {
         testAccount.deposit(50);
 
         ArrayList<Transaction> transactions =
-                testAccount.getTransactionsByType("deposit");
+                testAccount.getTransactionsByType(TransactionType.DEPOSIT);
 
         assertEquals(2, transactions.size());
         assertEquals(new Transaction(TransactionType.DEPOSIT,100,testAccount,testAccount), transactions.get(0));
@@ -189,10 +189,10 @@ public class BankAccountTest {
         BankAccount toAccount = new BankAccount();
 
         fromAccount.deposit(100);
-        AccountTransfer.transferMoney(fromAccount, toAccount, 30);
+        fromAccount.transferMoney(toAccount, 30);
 
         ArrayList<Transaction> transactions =
-                fromAccount.getTransactionsByType("transfer_out");
+                fromAccount.getTransactionsByType(TransactionType.MONEY_TRANSFER);
 
         assertEquals(1, transactions.size());
         assertEquals(new Transaction(TransactionType.MONEY_TRANSFER, 30, fromAccount, toAccount),
@@ -209,15 +209,15 @@ public class BankAccountTest {
         account1.withdraw(30);
 
         assertEquals(1,
-                account1.getTransactionsByType("deposit").size());
+                account1.getTransactionsByType(TransactionType.DEPOSIT).size());
 
         assertEquals(new Transaction(TransactionType.DEPOSIT, 100, account1, account1),
-                account1.getTransactionsByType("deposit").get(0));
+                account1.getTransactionsByType(TransactionType.DEPOSIT).get(0));
 
         assertEquals(new Transaction(TransactionType.DEPOSIT, 200, account2, account2),
-                account2.getTransactionsByType("deposit").get(0));
+                account2.getTransactionsByType(TransactionType.DEPOSIT).get(0));
 
-        assertEquals(0, account2.getTransactionsByType("withdrawal").size());
+        assertEquals(0, account2.getTransactionsByType(TransactionType.WITHDRAW).size());
     }
     public void testDefaultAccountName() {
         BankAccount account = new BankAccount();
