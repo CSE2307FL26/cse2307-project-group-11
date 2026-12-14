@@ -44,23 +44,29 @@ public class BankAccount {
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
-        if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
-            throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
+        if (amount > loan.getOwed()) {
+            amount = loan.getOwed();
         }
         if (isFrozen) {
             throw new IllegalStateException("This account is frozen");
         }
         balance -= amount;
+        loan.makeLoanPayment(amount);
+        if(loan.isPaidOff()) {
+            debts.remove(loan);
+        }
         transactions.add(new Transaction(TransactionType.LOAN_PAYMENT, amount, this, this));
     }
 
-    public void loanBorrow(double principal, double interestRate) throws IllegalArgumentException, IllegalStateException {
-        if(isFrozen) {
-            throw new IllegalStateException("This account is frozen");
+    public Loan loanBorrow(double principal, double interestRate) throws IllegalArgumentException {
+        if (!Double.isFinite(principal) || principal <= 0) {
+            throw new IllegalArgumentException("The Principle must be a positive finite number");
         }
         balance += principal;
-        debts.add(new Loan(principal,interestRate,this));
+        Loan newLoan = new Loan(principal,interestRate,this);
+        debts.add(newLoan);
         transactions.add(new Transaction(TransactionType.LOAN_BORROW, principal, this, this));
+        return newLoan;
     }
 
     public void renameAccount(String newName) throws IllegalArgumentException, IllegalStateException{
@@ -113,6 +119,18 @@ public class BankAccount {
 
     public ArrayList<Transaction> getTransactionHistory() {
         return transactions;
+    }
+
+    public ArrayList<Transaction> getTransactionsByType(TransactionType type) {
+        ArrayList<Transaction> filteredTransactions = new ArrayList<>();
+
+        for (Transaction transaction : transactions) {
+            if (type == transaction.transactionType()) {
+                filteredTransactions.add(transaction);
+            }
+        }
+
+        return filteredTransactions;
     }
 
     public ArrayList<Loan> getDebts() {

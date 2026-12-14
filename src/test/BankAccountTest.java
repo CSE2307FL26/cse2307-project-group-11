@@ -3,14 +3,18 @@ package test;
 import main.Bank;
 import main.BankAccount;
 import main.Transaction;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import main.TransactionType;
 import main.UserAccount;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class BankAccountTest {
 
@@ -114,6 +118,106 @@ public class BankAccountTest {
         assertEquals(secondTransaction,transactions.get(1));
     }
     @Test
+    public void testTransactionHistoryOfWithdrawal() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(100);
+        testAccount.withdraw(30);
+
+        ArrayList<Transaction> transactions =
+                testAccount.getTransactionHistory();
+
+        Transaction withdrawal = new Transaction(TransactionType.WITHDRAW,50,testAccount,testAccount);
+
+        assertEquals(2, transactions.size());
+        assertEquals(withdrawal, transactions.get(1));
+    }
+    @Test
+    public void testFilterWithdrawals() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(100);
+        testAccount.withdraw(30);
+        testAccount.withdraw(20);
+
+        ArrayList<Transaction> transactions =
+                testAccount.getTransactionsByType(TransactionType.WITHDRAW);
+
+        assertEquals(2, transactions.size());
+        assertEquals(new Transaction(TransactionType.WITHDRAW,30,testAccount,testAccount), transactions.get(0));
+        assertEquals(new Transaction(TransactionType.WITHDRAW,20,testAccount,testAccount), transactions.get(1));
+    }
+
+    @Test
+    public void testFilterNoMatchingTransactions() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(100);
+
+        ArrayList<Transaction> transactions =
+                testAccount.getTransactionsByType(TransactionType.WITHDRAW);
+
+        assertEquals(0, transactions.size());
+    }
+
+    @Test
+    public void testFilterEmptyTransactionHistory() {
+        BankAccount testAccount = new BankAccount();
+
+        ArrayList<Transaction> transactions =
+                testAccount.getTransactionsByType(TransactionType.DEPOSIT);
+
+        assertEquals(0, transactions.size());
+    }
+
+    @Test
+    public void testFilterDeposits() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.deposit(100);
+        testAccount.withdraw(30);
+        testAccount.deposit(50);
+
+        ArrayList<Transaction> transactions =
+                testAccount.getTransactionsByType(TransactionType.DEPOSIT);
+
+        assertEquals(2, transactions.size());
+        assertEquals(new Transaction(TransactionType.DEPOSIT,100,testAccount,testAccount), transactions.get(0));
+        assertEquals(new Transaction(TransactionType.DEPOSIT,50,testAccount,testAccount), transactions.get(1));
+    }
+
+    @Test
+    public void testFilterTransfers() {
+        BankAccount fromAccount = new BankAccount();
+        BankAccount toAccount = new BankAccount();
+
+        fromAccount.deposit(100);
+        fromAccount.transferMoney(toAccount, 30);
+
+        ArrayList<Transaction> transactions =
+                fromAccount.getTransactionsByType(TransactionType.MONEY_TRANSFER);
+
+        assertEquals(1, transactions.size());
+        assertEquals(new Transaction(TransactionType.MONEY_TRANSFER, 30, fromAccount, toAccount),
+                transactions.get(0));
+    }
+
+    @Test
+    public void testFilterTransactionsOfDifferentAccounts() {
+        BankAccount account1 = new BankAccount();
+        BankAccount account2 = new BankAccount();
+
+        account1.deposit(100);
+        account2.deposit(200);
+        account1.withdraw(30);
+
+        assertEquals(1,
+                account1.getTransactionsByType(TransactionType.DEPOSIT).size());
+
+        assertEquals(new Transaction(TransactionType.DEPOSIT, 100, account1, account1),
+                account1.getTransactionsByType(TransactionType.DEPOSIT).get(0));
+
+        assertEquals(new Transaction(TransactionType.DEPOSIT, 200, account2, account2),
+                account2.getTransactionsByType(TransactionType.DEPOSIT).get(0));
+
+        assertEquals(0, account2.getTransactionsByType(TransactionType.WITHDRAW).size());
+    }
     public void testDefaultAccountName() {
         BankAccount account = new BankAccount();
         assertEquals("Bank Account", account.getAccountName());
@@ -266,3 +370,4 @@ public class BankAccountTest {
         assertThrows(IllegalStateException.class, () -> testAccount.loanBorrow(100,10));
     }
 }
+

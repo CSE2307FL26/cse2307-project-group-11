@@ -15,7 +15,7 @@ public class LoanTest {
     public void testLoanAddsBorrowedFundsAndDebt() {
         BankAccount account = new BankAccount();
 
-        Loan loan = new Loan(100, 0, account);
+        Loan loan = account.loanBorrow(100,0);
 
         assertEquals(100, account.getBalance(), 0.01);
         assertEquals(100, loan.getOwed(), 0.01);
@@ -25,11 +25,10 @@ public class LoanTest {
     @Test
     public void testPartialPaymentReducesLoanAndBalance() {
         BankAccount account = new BankAccount();
-        Loan loan = new Loan(100, 0, account);
+        Loan loan = account.loanBorrow(100,0);
 
-        boolean paidOff = loan.payOff(account, 40);
-
-        assertFalse(paidOff);
+        account.loanPayment(loan,40);
+        assertFalse(loan.isPaidOff());
         assertEquals(60, loan.getOwed(), 0.01);
         assertEquals(60, account.getBalance(), 0.01);
         assertTrue(account.getDebts().contains(loan));
@@ -49,11 +48,11 @@ public class LoanTest {
     @Test
     public void testOverpaymentIsCappedAndLoanIsRemoved() {
         BankAccount account = new BankAccount();
-        Loan loan = new Loan(100, 0, account);
+        Loan loan = account.loanBorrow(100,0);
 
-        boolean paidOff = loan.payOff(account, 150);
+        account.loanPayment(loan,150);
 
-        assertTrue(paidOff);
+        assertTrue(loan.isPaidOff());
         assertEquals(0, loan.getOwed(), 0.01);
         assertEquals(0, account.getBalance(), 0.01);
         assertFalse(account.getDebts().contains(loan));
