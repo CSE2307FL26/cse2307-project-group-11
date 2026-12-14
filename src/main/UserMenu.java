@@ -30,6 +30,10 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
+        addOption("Delete a bank account", () -> {
+            deleteBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Rename bank account", () -> {
             renameBankAccount();
             return MenuAction.CONTINUE;
@@ -86,9 +90,21 @@ public class UserMenu extends Menu {
         }
     }
 
+    private void deleteBankAccount() {
+        state.getLoggedInUser().printBankAccountNames();
+        System.out.print("Which account would you like to delete:" );
+        int selection = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+        try {
+            state.getLoggedInUser().deleteAccount(selection);
+        } catch (IndexOutOfBoundsException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     private void createBankAccount() {
-        BankAccount account = state.getLoggedInUser().createBankAccount();
-        state.setSelectedBankAccount(account);
+        BankAccount newAccount = state.getLoggedInUser().createBankAccount();
+        state.setSelectedBankAccount(newAccount);
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getLoggedInUser().getNumberOfBankAccounts());
         System.out.println();
@@ -105,7 +121,11 @@ public class UserMenu extends Menu {
 
     private void renameBankAccount() {
         state.getLoggedInUser().printBankAccountNames();
+        System.out.println("Which account would you like to rename? ");
         BankAccount account = getBankAccountFromKeyboard();
+        if (account == null) {
+            return;
+        }
         System.out.println("Current account name: " + account.getAccountName());
         System.out.print("Enter a new account name: ");
         String newName = keyboardInput.nextLine();
@@ -122,9 +142,18 @@ public class UserMenu extends Menu {
         UserAccount user = state.getLoggedInUser();
         BankAccount account = null;
         while (account == null) {
-            System.out.print("Which account would you like to rename? ");
-            int selection = keyboardInput.nextInt();
-            keyboardInput.nextLine();
+            System.out.print("Enter your selection (or 'q' to quit): ");
+            String userInput = keyboardInput.nextLine();
+            if (userInput.equalsIgnoreCase("q")) {
+                return null;
+            }
+            int selection;
+            try {
+                selection = Integer.parseInt(userInput);
+            } catch (NumberFormatException _) {
+                System.out.println("Invalid selection");
+                continue;
+            }
             if (selection < 1 || selection > user.getNumberOfBankAccounts()) {
                 System.out.println("Make a selection between 1 and " + user.getNumberOfBankAccounts());
                 System.out.println();
