@@ -52,7 +52,7 @@ public abstract class Menu {
         return MenuAction.CONTINUE;
     }
 
-    private int getSelection() {
+    protected  int getSelection() {
         int selection = -1;
         while (selection < 1 || selection > options.size()) {
             System.out.print("Please make a selection: ");
