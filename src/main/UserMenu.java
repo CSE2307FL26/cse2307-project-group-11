@@ -314,8 +314,11 @@ public class UserMenu extends Menu {
 
         try {
             Loan loan = debts.get(selection - 1);
-            loan.payOff(account, amount);
+            account.loanPayment(loan,amount);
             System.out.println("Payment completed successfully!");
+            if(!debts.contains(loan)) {
+                System.out.println("Loan has been paid off fully");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
