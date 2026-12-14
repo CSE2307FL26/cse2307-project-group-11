@@ -54,11 +54,26 @@ public abstract class Menu {
 
     private int getSelection() {
         int selection = -1;
+
         while (selection < 1 || selection > options.size()) {
             System.out.print("Please make a selection: ");
-            selection = keyboardInput.nextInt();
-            keyboardInput.nextLine();
+
+            if (keyboardInput.hasNextInt()) {
+                selection = keyboardInput.nextInt();
+                keyboardInput.nextLine();
+
+                if (selection < 1 || selection > options.size()) {
+                    System.out.println("Invalid selection. Please enter a number between 1 and "
+                            + options.size() + ".");
+                }
+            } else if (keyboardInput.hasNextLine()) {
+                keyboardInput.nextLine();
+                System.out.println("Invalid input. Please enter a whole number.");
+            } else {
+                throw new java.util.NoSuchElementException("No input available.");
+            }
         }
+
         return selection;
     }
 
