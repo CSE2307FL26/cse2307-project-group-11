@@ -91,6 +91,9 @@ public class BankAccount {
     }
 
     public void loanPayment(Loan loan, double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("The payment must be a positive finite number");
+        }
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
