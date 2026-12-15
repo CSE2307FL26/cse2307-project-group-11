@@ -370,7 +370,7 @@ public class UserMenu extends Menu {
         double interestRate = keyboardInput.nextDouble();
 
         try {
-            new Loan(principal, interestRate, account);
+            account.loanBorrow(principal, interestRate);
             System.out.println("Loan created successfully!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
