@@ -62,4 +62,5 @@ Then execute the script again.
 To access the built-in account, select either "Login as user" or "Login as admin" and use the following default credentials:
 - Username: root
 - Password: root
+
 The same credentials can be used to access both customer and administrator functionalities without creating a new account.
