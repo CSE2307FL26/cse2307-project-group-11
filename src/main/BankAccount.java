@@ -20,10 +20,7 @@ public class BankAccount {
         this.timeBasedFees = new ArrayList<>();
     }
 
-    public void deposit(double amount) throws IllegalArgumentException {
-        if (isFrozen) {
-            throw new IllegalStateException("This account is frozen");
-        }
+    public void deposit(double amount) throws IllegalArgumentException, IllegalStateException {
         if (amount <= 0) {
             throw new IllegalArgumentException("Must enter a positive value");
         }
