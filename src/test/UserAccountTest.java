@@ -1,18 +1,18 @@
 package test;
 
-import main.Bank;
 import main.BankAccount;
 import main.UserAccount;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 public class UserAccountTest {
     @Test
     public void testNewUserAccountHasOnlyOneBankAccount() {
         UserAccount account = new UserAccount("Account", false);
         int numberOfBankAccounts = account.getBankAccounts().size();
 
-        assertEquals(1,numberOfBankAccounts);
+        assertEquals(1, numberOfBankAccounts);
     }
 
     @Test
@@ -68,7 +68,8 @@ public class UserAccountTest {
         try {
             nonAdminUser.promoteUser(promotedUser);
             fail();
-        } catch (IllegalStateException _) {}
+        } catch (IllegalStateException _) {
+        }
     }
 
     @Test
@@ -133,5 +134,36 @@ public class UserAccountTest {
         UserAccount user = new UserAccount("Account", false);
         user.createBankAccount().chargeFee(10);
         assertThrows(IllegalStateException.class, () -> user.deleteAccount(1));
+    }
+
+    @Test
+    public void testSuccessfulPasswordChange() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        user.changePassword("1234", "5678");
+        assertEquals("5678", user.getPassword());
+    }
+
+    @Test
+    public void testIncorrectCurrentPassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("wrong", "5678"));
+        assertEquals("1234", user.getPassword());
+    }
+
+    @Test
+    public void testEmptyNewPassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("1234", ""));
+        assertEquals("1234", user.getPassword());
+    }
+
+    @Test
+    public void testSamePassword() {
+        UserAccount user = new UserAccount("Account", "1234", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> user.changePassword("1234", "1234"));
+        assertEquals("1234", user.getPassword());
     }
 }

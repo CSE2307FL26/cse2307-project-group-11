@@ -9,13 +9,15 @@ public class BankAccount {
     private boolean isFrozen;
     private final ArrayList<Transaction> transactions;
     private final ArrayList<Loan> debts;
+    private final ArrayList<TimeBasedFee> timeBasedFees;
 
     public BankAccount() {
         this.balance = 0;
         this.accountName = "Bank Account";
         this.transactions = new ArrayList<>();
-        this.debts = new ArrayList<>();
         this.isFrozen = false;
+        this.debts = new ArrayList<>();
+        this.timeBasedFees = new ArrayList<>();
     }
 
     public void deposit(double amount) throws IllegalArgumentException, IllegalStateException {
@@ -25,11 +27,12 @@ public class BankAccount {
         if (isFrozen) {
             throw new IllegalStateException("This account is frozen");
         }
+
         balance += amount;
-        transactions.add(new Transaction(TransactionType.DEPOSIT, amount,this, this));
+        transactions.add(new Transaction(TransactionType.DEPOSIT, amount, this, this));
     }
 
-    public void withdraw(double amount) throws IllegalArgumentException, IllegalStateException{
+    public void withdraw(double amount) throws IllegalArgumentException, IllegalStateException {
         if (amount <= 0 || amount > balance) {
             throw new IllegalArgumentException("Must be a positive number that's at most " + balance);
         }
@@ -38,21 +41,22 @@ public class BankAccount {
         }
         balance -= amount;
         transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
+
     }
 
     public void loanPayment(Loan loan, double amount) throws IllegalArgumentException, IllegalStateException {
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
-        if (amount > loan.getOwed()) {
-            amount = loan.getOwed();
-        }
         if (isFrozen) {
             throw new IllegalStateException("This account is frozen");
         }
+        if (amount > loan.getOwed()) {
+            amount = loan.getOwed();
+        }
         balance -= amount;
         loan.makeLoanPayment(amount);
-        if(loan.isPaidOff()) {
+        if (loan.isPaidOff()) {
             debts.remove(loan);
         }
         transactions.add(new Transaction(TransactionType.LOAN_PAYMENT, amount, this, this));
@@ -62,8 +66,11 @@ public class BankAccount {
         if (!Double.isFinite(principal) || principal <= 0) {
             throw new IllegalArgumentException("The Principle must be a positive finite number");
         }
+        if (isFrozen) {
+            throw new IllegalStateException("This account is frozen");
+        }
         balance += principal;
-        Loan newLoan = new Loan(principal,interestRate,this);
+        Loan newLoan = new Loan(principal, interestRate, this);
         debts.add(newLoan);
         transactions.add(new Transaction(TransactionType.LOAN_BORROW, principal, this, this));
         return newLoan;
@@ -79,7 +86,8 @@ public class BankAccount {
         this.accountName = newName;
     }
 
-    public void transferMoney(BankAccount toAccount, double amount) throws IllegalArgumentException, IllegalStateException {
+    public void transferMoney(BankAccount toAccount, double amount)
+            throws IllegalArgumentException, IllegalStateException {
         BankAccount fromAccount = this;
         if (fromAccount == toAccount) {
             throw new IllegalArgumentException("Cannot transfer to the same account.");
@@ -96,14 +104,44 @@ public class BankAccount {
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
-        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
-        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER,amount,fromAccount,toAccount));
+        fromAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER, amount, fromAccount, toAccount));
+        toAccount.transactions.add(new Transaction(TransactionType.MONEY_TRANSFER, amount, fromAccount, toAccount));
     }
 
     // Charged fees can go negative if needed
     public void chargeFee(double amount) {
+        chargeFee(amount, null);
+    }
+
+    public void chargeFee(double amount, String reason) {
+        if (!Double.isFinite(amount) || amount < 0) {
+            throw new IllegalArgumentException("Fee must be a non-negative finite amount.");
+        }
         this.balance -= amount;
-        transactions.add(new Transaction(TransactionType.ADMIN_FEE, amount, this, this));
+        transactions.add(new Transaction(TransactionType.ADMIN_FEE, amount, this, this, reason));
+    }
+
+    void addTimeBasedFee(TimeBasedFee fee) {
+        timeBasedFees.add(fee);
+    }
+
+    void applyTimeBasedFee(double amount, String reason) {
+        chargeFee(amount, reason);
+    }
+
+    public ArrayList<TimeBasedFee> getTimeBasedFees() {
+        updateTimeBasedFees();
+        return timeBasedFees;
+    }
+
+    public void removeTimeBasedFee(TimeBasedFee fee) {
+        timeBasedFees.remove(fee);
+    }
+
+    public void updateTimeBasedFees() {
+        for (TimeBasedFee fee : timeBasedFees) {
+            fee.update();
+        }
     }
 
     public void freezeAccount() {
@@ -114,10 +152,12 @@ public class BankAccount {
     }
 
     public double getBalance() {
+        updateTimeBasedFees();
         return this.balance;
     }
 
     public ArrayList<Transaction> getTransactionHistory() {
+        updateTimeBasedFees();
         return transactions;
     }
 

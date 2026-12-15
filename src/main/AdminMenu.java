@@ -14,6 +14,14 @@ public class AdminMenu extends Menu {
             chargeFee();
             return Menu.MenuAction.CONTINUE;
         });
+        addOption("Add time based fee", () -> {
+            addTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
+        });
+        addOption("Remove time based fee", () -> {
+            removeTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
+        });
         addOption("Promote User", () -> {
             promoteUserPrompt();
             return Menu.MenuAction.CONTINUE;
@@ -26,15 +34,79 @@ public class AdminMenu extends Menu {
         addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
     }
 
+    private void addTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
+        }
+
+        System.out.print("How much should the fee be: ");
+        double feeAmount = keyboardInput.nextDouble();
+        System.out.print("How many seconds between fees: ");
+        double intervalSeconds = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+
+        try {
+            if (!Double.isFinite(intervalSeconds) || intervalSeconds <= 0) {
+                throw new IllegalArgumentException("Fee interval must be a positive finite number of seconds.");
+            }
+            new TimeBasedFee(feeAmount, (long) (intervalSeconds * 1000), reason, targetBankAccount);
+            System.out.println("Time based fee added successfully.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
+    }
+
+    private void removeTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
+        }
+        ArrayList<TimeBasedFee> fees = targetBankAccount.getTimeBasedFees();
+
+        if (fees.isEmpty()) {
+            System.out.println("This account has no time-based fees.");
+            System.out.println();
+            return;
+        }
+
+        System.out.println("---Time Based Fees---");
+        for (int i = 0; i < fees.size(); i++) {
+            System.out.println((i + 1) + ": " + fees.get(i));
+        }
+
+        System.out.print("Which fee would you like to remove: ");
+        int selection = getSelection(fees.size());
+        TimeBasedFee fee = fees.get(selection - 1);
+
+        targetBankAccount.removeTimeBasedFee(fee);
+        System.out.println("Time based fee removed successfully.");
+        System.out.println();
+    }
+
     private void chargeFee() {
         BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
+        }
+
         double feeAmount = -1;
         while (feeAmount < 0) {
             System.out.print("How much would you like to charge for a fee: ");
             feeAmount = keyboardInput.nextInt();
             keyboardInput.nextLine();
         }
-        targetBankAccount.chargeFee(feeAmount);
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+        try {
+            targetBankAccount.chargeFee(feeAmount, reason);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private void viewAllUserAccounts() {
@@ -61,20 +133,22 @@ public class AdminMenu extends Menu {
 
     private UserAccount getUserAccountPrompt() {
         UserAccount inputAccount = null;
-        while (inputAccount == null) {
-            System.out.print("Enter the account name of the desired user: ");
-            String userAccountName = keyboardInput.nextLine();
-            inputAccount = state.getBank().getAccountByName(userAccountName);
-            if (inputAccount == null) {
-                System.out.println("User account with input name does not exist. ");
-                System.out.println();
-            }
+        System.out.print("Enter the account name of the desired user: ");
+        String userAccountName = keyboardInput.nextLine();
+        inputAccount = state.getBank().getAccountByName(userAccountName);
+        if (inputAccount == null) {
+            System.out.println("User account with input name does not exist. ");
         }
+
         return inputAccount;
     }
 
     private BankAccount getBankAccountPrompt() {
         UserAccount targetUserAccount = getUserAccountPrompt();
+        if (targetUserAccount == null) {
+            return null;
+        }
+
         BankAccount targetBankAccount = null;
         while (targetBankAccount == null) {
             System.out.println("Select desired bank account of " + targetUserAccount.getUsername());
@@ -92,7 +166,7 @@ public class AdminMenu extends Menu {
             System.out.print("Enter your selection: ");
             selection = keyboardInput.nextInt();
             keyboardInput.nextLine();
-            if(selection < 1 || selection > upperSelectionBound) {
+            if (selection < 1 || selection > upperSelectionBound) {
                 System.out.println("Invalid selection made");
                 continue;
             }
@@ -105,7 +179,7 @@ public class AdminMenu extends Menu {
     private void listBankAccounts(UserAccount targetUserAccount) {
         ArrayList<BankAccount> bankAccounts = targetUserAccount.getBankAccounts();
         for (int i = 0; i < bankAccounts.size(); i++) {
-            System.out.println((i+1) + "Account " + (i+1));
+            System.out.println("Account " + (i + 1));
         }
     }
 }

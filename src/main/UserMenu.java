@@ -18,6 +18,14 @@ public class UserMenu extends Menu {
             performWithdraw();
             return MenuAction.CONTINUE;
         });
+        addOption("Freeze selected bank account", () -> {
+            freezeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Unfreeze selected bank account", () -> {
+            unfreezeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Get Balance", () -> {
             retrieveBalance();
             return MenuAction.CONTINUE;
@@ -42,16 +50,8 @@ public class UserMenu extends Menu {
             transferMoney();
             return MenuAction.CONTINUE;
         });
-        addOption("Display transaction history for selected account", () -> {
-            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
-            return MenuAction.CONTINUE;
-        });
-        addOption("Filter transaction history", () -> {
-            filterTransactionHistory();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Display transaction history for all accounts", () -> {
-            printTransactionHistoryOfAllAccounts();
+        addOption("View transaction history", () -> {
+            viewTransactionHistory();
             return MenuAction.CONTINUE;
         });
         addOption("View debts", () -> {
@@ -66,10 +66,40 @@ public class UserMenu extends Menu {
             payOffLoan();
             return MenuAction.CONTINUE;
         });
+        addOption("Change password", () -> {
+            changePassword();
+            return MenuAction.CONTINUE;
+        });
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
+    private void viewTransactionHistory() {
+        System.out.println("--- Transaction History ---");
+        System.out.println("1. View history for selected account");
+        System.out.println("2. View history for all accounts");
+        System.out.println("3. Filter transaction history");
+        System.out.println("4. Return to main menu");
 
+        int selection = -1;
+
+        while (selection < 1 || selection > 4) {
+            System.out.print("Please make a selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+
+            if (selection < 1 || selection > 4) {
+                System.out.println("Invalid selection. Please enter a number between 1 and 4.");
+            }
+        }
+
+        if (selection == 1) {
+            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
+        } else if (selection == 2) {
+            printTransactionHistoryOfAllAccounts();
+        } else if (selection == 3) {
+            filterTransactionHistory();
+        }
+    }
     private void printTransactionHistoryOfAllAccounts() {
         ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
         for (BankAccount account : bankAccounts) {
@@ -91,7 +121,7 @@ public class UserMenu extends Menu {
         double depositAmount = keyboardInput.nextInt();
         try {
             state.getSelectedBankAccount().deposit(depositAmount);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
     }
@@ -101,9 +131,23 @@ public class UserMenu extends Menu {
         double withdrawAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().withdraw(withdrawAmount);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private void freezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.freezeAccount();
+        System.out.println(account.getAccountName() + " has been frozen.");
+        System.out.println();
+    }
+
+    private void unfreezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.unfreezeAccount();
+        System.out.println(account.getAccountName() + " has been unfrozen.");
+        System.out.println();
     }
 
     private void deleteBankAccount() {
@@ -217,7 +261,7 @@ public class UserMenu extends Menu {
         try {
             account.renameAccount(newName);
             System.out.println("Account renamed to: " + newName);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
@@ -281,7 +325,7 @@ public class UserMenu extends Menu {
         try {
             new Loan(principal, interestRate, account);
             System.out.println("Loan created successfully!");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
@@ -319,7 +363,7 @@ public class UserMenu extends Menu {
             if(!debts.contains(loan)) {
                 System.out.println("Loan has been paid off fully");
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
@@ -364,4 +408,32 @@ public class UserMenu extends Menu {
         System.out.println();
     }
 
+    private void changePassword() {
+        UserAccount account = state.getLoggedInUser();
+
+        System.out.println("---Change Password---");
+
+        System.out.print("Enter current password: ");
+        String currentPassword = keyboardInput.nextLine();
+
+        System.out.print("Enter new password: ");
+        String newPassword = keyboardInput.nextLine();
+
+        System.out.print("Confirm new password: ");
+        String confirmPassword = keyboardInput.nextLine();
+
+        if (!newPassword.equals(confirmPassword)) {
+            System.out.println("Passwords do not match.");
+            return;
+        }
+
+        try {
+            account.changePassword(currentPassword, newPassword);
+            System.out.println("Password changed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println();
+    }
 }
