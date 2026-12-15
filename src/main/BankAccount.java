@@ -150,6 +150,9 @@ public class BankAccount {
     public void unfreezeAccount() {
         isFrozen = false;
     }
+    public boolean isFrozen() {
+        return isFrozen;
+    }
 
     public double getBalance() {
         updateTimeBasedFees();

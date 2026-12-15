@@ -12,26 +12,60 @@ public class AdminMenu extends Menu {
     protected void configureOptions() {
         addOption("Charge fee", () -> {
             chargeFee();
-            return Menu.MenuAction.CONTINUE;
+            return MenuAction.CONTINUE;
         });
         addOption("Add time based fee", () -> {
             addTimeBasedFee();
-            return Menu.MenuAction.CONTINUE;
+            return MenuAction.CONTINUE;
         });
         addOption("Remove time based fee", () -> {
             removeTimeBasedFee();
-            return Menu.MenuAction.CONTINUE;
+            return MenuAction.CONTINUE;
         });
         addOption("Promote User", () -> {
             promoteUserPrompt();
-            return Menu.MenuAction.CONTINUE;
+            return MenuAction.CONTINUE;
         });
-        addOption("View all user accounts", () -> {
-            viewAllUserAccounts();
-            return Menu.MenuAction.CONTINUE;
+        addOption("Freeze a user's bank account", () -> {
+            freezeBankAccount();
+            return MenuAction.CONTINUE;
         });
-        addOption("Log out", () -> Menu.MenuAction.ENTER_LOGIN_MENU);
-        addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
+        addOption("Unfreeze a user's bank account", () -> {
+            unfreezeBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("View all user bank accounts", () -> {
+            viewAllUserBankAccounts();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
+        addOption("Exit the app", () -> MenuAction.EXIT_APP);
+    }
+
+    private void unfreezeBankAccount() {
+        BankAccount targetAccount = getBankAccountPrompt();
+        if(targetAccount == null) {
+            return;
+        }
+        if (!targetAccount.isFrozen()) {
+            System.out.println("Target account is already unfrozen");
+            return;
+        }
+        targetAccount.freezeAccount();
+        System.out.println("Target account has been unfrozen");
+    }
+
+    private void freezeBankAccount() {
+        BankAccount targetAccount = getBankAccountPrompt();
+        if(targetAccount == null) {
+            return;
+        }
+        if(targetAccount.isFrozen()) {
+            System.out.println("Target account is already frozen");
+            return;
+        }
+        targetAccount.freezeAccount();
+        System.out.println("Target account has been frozen");
     }
 
     private void addTimeBasedFee() {
@@ -109,7 +143,7 @@ public class AdminMenu extends Menu {
         }
     }
 
-    private void viewAllUserAccounts() {
+    private void viewAllUserBankAccounts() {
         ArrayList<UserAccount> users = state.getBank().getAllAccounts();
 
         System.out.println("---All User Accounts---");
@@ -132,10 +166,9 @@ public class AdminMenu extends Menu {
     }
 
     private UserAccount getUserAccountPrompt() {
-        UserAccount inputAccount = null;
         System.out.print("Enter the account name of the desired user: ");
         String userAccountName = keyboardInput.nextLine();
-        inputAccount = state.getBank().getAccountByName(userAccountName);
+        UserAccount inputAccount = state.getBank().getAccountByName(userAccountName);
         if (inputAccount == null) {
             System.out.println("User account with input name does not exist. ");
         }
