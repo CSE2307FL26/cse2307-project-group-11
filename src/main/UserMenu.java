@@ -42,16 +42,8 @@ public class UserMenu extends Menu {
             transferMoney();
             return MenuAction.CONTINUE;
         });
-        addOption("Display transaction history for selected account", () -> {
-            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
-            return MenuAction.CONTINUE;
-        });
-        addOption("Filter transaction history", () -> {
-            filterTransactionHistory();
-            return MenuAction.CONTINUE;
-        });
-        addOption("Display transaction history for all accounts", () -> {
-            printTransactionHistoryOfAllAccounts();
+        addOption("View transaction history", () -> {
+            viewTransactionHistory();
             return MenuAction.CONTINUE;
         });
         addOption("View debts", () -> {
@@ -69,7 +61,33 @@ public class UserMenu extends Menu {
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
+    private void viewTransactionHistory() {
+        System.out.println("--- Transaction History ---");
+        System.out.println("1. View history for selected account");
+        System.out.println("2. View history for all accounts");
+        System.out.println("3. Filter transaction history");
+        System.out.println("4. Return to main menu");
 
+        int selection = -1;
+
+        while (selection < 1 || selection > 4) {
+            System.out.print("Please make a selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+
+            if (selection < 1 || selection > 4) {
+                System.out.println("Invalid selection. Please enter a number between 1 and 4.");
+            }
+        }
+
+        if (selection == 1) {
+            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
+        } else if (selection == 2) {
+            printTransactionHistoryOfAllAccounts();
+        } else if (selection == 3) {
+            filterTransactionHistory();
+        }
+    }
     private void printTransactionHistoryOfAllAccounts() {
         ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
         for (BankAccount account : bankAccounts) {
