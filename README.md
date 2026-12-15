@@ -9,7 +9,7 @@
 
 ## User stories
 
-## Iteration 1 User Stories
+### Iteration 1 User Stories
 
 1. A bank customer should be able to withdraw money from an existing bank account.
 2. A bank customer should be able to check the balance of an existing bank account.
@@ -18,7 +18,7 @@
 5. A bank customer should be able to close an existing bank account.
 6. A bank administrator should be able to collect fees from existing bank accounts when necessary.
 
-## Iteration 2 User Stories
+### Iteration 2 User Stories
 
 1. Multiple bank customers should be able to create individual user accounts.
 2. A bank administrator should be able to promote other users to administrators.
@@ -28,7 +28,7 @@
 6. A bank customer should be able to view their total balance across all their bank accounts.
 
 
-## What user stories were completed this iteration? (Iteration 3)
+### What user stories were completed this iteration? (Iteration 3)
 
 1. An admin should be able to add time based fees to users with attached fee reasoning that shows in transaction history.
 2. A bank customer should be able to take out a loan with time based interest fees.
@@ -46,7 +46,6 @@
 Everything implemented works as expected.
 
 ## What commands are needed to compile and run your code from the command line?
-
 The application includes a shell script that automatically compiles and runs the program.
 
 From the root directory of the repository, execute:

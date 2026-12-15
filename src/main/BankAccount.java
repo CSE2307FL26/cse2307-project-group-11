@@ -90,7 +90,10 @@ public class BankAccount {
         return Math.max(0, dailyWithdrawalLimit - withdrawnToday);
     }
 
-    public void loanPayment(Loan loan, double amount) {
+    public void loanPayment(Loan loan, double amount) throws IllegalArgumentException {
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("The payment must be a positive finite number");
+        }
         if (loan == null || loan.getAccount() != this) {
             throw new IllegalArgumentException("Loan does not belong to this account.");
         }
@@ -147,9 +150,6 @@ public class BankAccount {
         if (amount > fromAccount.balance) {
             throw new IllegalArgumentException("Insufficient balance.");
         }
-        if (isFrozen) {
-            throw new IllegalStateException("This account is frozen");
-        }
 
         fromAccount.balance -= amount;
         toAccount.balance += amount;
@@ -199,6 +199,10 @@ public class BankAccount {
 
     public void unfreezeAccount() {
         isFrozen = false;
+    }
+
+    public boolean isFrozen() {
+        return isFrozen;
     }
 
     public double getBalance() {

@@ -8,17 +8,17 @@ public class UserMenu extends Menu {
         configureOptions();
     }
 
-    @Override 
+    @Override
     public MenuAction runMenu() {
         BankAccount account = state.getSelectedBankAccount();
         System.out.println();
         System.out.println("Logged in as: " + state.getLoggedInUser().getUsername());
-        if (account != null){
+        if (account != null) {
             System.out.println("Selected account: " + account.getAccountName());
         }
         return super.runMenu();
     }
-    
+
     @Override
     protected void configureOptions() {
         addOption("Make a deposit", () -> {
@@ -92,6 +92,7 @@ public class UserMenu extends Menu {
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
+
     private void viewTransactionHistory() {
         System.out.println("--- Transaction History ---");
         System.out.println("1. View history for selected account");
@@ -119,6 +120,7 @@ public class UserMenu extends Menu {
             filterTransactionHistory();
         }
     }
+
     private void printTransactionHistoryOfAllAccounts() {
         ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
         for (BankAccount account : bankAccounts) {
@@ -137,7 +139,7 @@ public class UserMenu extends Menu {
 
     private void performDeposit() {
         System.out.print("How much would you like to deposit: ");
-        double depositAmount = keyboardInput.nextInt();
+        double depositAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().deposit(depositAmount);
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -189,7 +191,7 @@ public class UserMenu extends Menu {
         int selection = keyboardInput.nextInt();
         keyboardInput.nextLine();
         try {
-            state.getLoggedInUser().deleteAccount(selection);
+            state.getLoggedInUser().deleteAccount(selection - 1);
         } catch (IndexOutOfBoundsException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
@@ -235,26 +237,25 @@ public class UserMenu extends Menu {
 
         System.out.println("---Filter Transaction History---");
         int i = 1;
-        for(TransactionType type : TransactionType.values())
-        {
+        for (TransactionType type : TransactionType.values()) {
             System.out.println(i + ". " + type);
             i++;
         }
 
-        int selected = getSelection();
-        if(selected < 1 || selected > TransactionType.values().length)
-        {
-            System.out.println("Invalid Choice. Enter a value in range " + 1 + " through " + TransactionType.values().length);
+        int selected = getSelection(TransactionType.values().length);
+        if (selected < 1 || selected > TransactionType.values().length) {
+            System.out.println(
+                    "Invalid Choice. Enter a value in range " + 1 + " through " + TransactionType.values().length);
             return;
         }
 
-        ArrayList<Transaction> transactions =
-                account.getTransactionsByType(TransactionType.values()[selected - 1]);
+        ArrayList<Transaction> transactions = account.getTransactionsByType(TransactionType.values()[selected - 1]);
 
         System.out.println("---Filtered Transaction History: "
                 + account.getAccountName() + " (Account "
                 + (state.getLoggedInUser().getBankAccounts()
-                .indexOf(account) + 1) + ")---");
+                        .indexOf(account) + 1)
+                + ")---");
 
         if (transactions.isEmpty()) {
             System.out.println("No matching transactions found.");
@@ -267,8 +268,7 @@ public class UserMenu extends Menu {
     }
 
     private BankAccount selectAccountForHistory() {
-        ArrayList<BankAccount> accounts =
-                state.getLoggedInUser().getBankAccounts();
+        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
 
         System.out.println("---Your Bank Accounts---");
 
@@ -370,7 +370,7 @@ public class UserMenu extends Menu {
         double interestRate = keyboardInput.nextDouble();
 
         try {
-            new Loan(principal, interestRate, account);
+            account.loanBorrow(principal, interestRate);
             System.out.println("Loan created successfully!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
@@ -405,9 +405,9 @@ public class UserMenu extends Menu {
 
         try {
             Loan loan = debts.get(selection - 1);
-            account.loanPayment(loan,amount);
+            account.loanPayment(loan, amount);
             System.out.println("Payment completed successfully!");
-            if(!debts.contains(loan)) {
+            if (!debts.contains(loan)) {
                 System.out.println("Loan has been paid off fully");
             }
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -449,7 +449,7 @@ public class UserMenu extends Menu {
         try {
             accounts.get(from - 1).transferMoney(accounts.get(to - 1), amount);
             System.out.println("Transfer completed successfully!");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
