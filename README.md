@@ -5,13 +5,9 @@
 * Jenny
 * Eli
 * Willow
-* 
+
 
 ## User stories
-
-- Jenny
-- Eli
-- Willow
 
 ## Iteration 1 User Stories
 
@@ -32,7 +28,7 @@
 6. A bank customer should be able to view their total balance across all their bank accounts.
 
 
-## Iteration 3 User Stories
+## What user stories were completed this iteration? (Iteration 3)
 
 1. An admin should be able to add time based fees to users with attached fee reasoning that shows in transaction history.
 2. A bank customer should be able to take out a loan with time based interest fees.
@@ -46,5 +42,18 @@
 
 
 ## Is there anything that you implemented but doesn't currently work?
+Everything implemented works as expected.
 
 ## What commands are needed to compile and run your code from the command line?
+
+The application includes a shell script that automatically compiles and runs the program.
+
+From the root directory of the repository, execute:
+
+`./runApp.sh`
+
+If execution permission is required, run:
+
+`chmod +x runApp.sh`
+
+Then execute the script again.
