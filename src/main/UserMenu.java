@@ -18,6 +18,14 @@ public class UserMenu extends Menu {
             performWithdraw();
             return MenuAction.CONTINUE;
         });
+        addOption("Freeze selected bank account", () -> {
+            freezeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Unfreeze selected bank account", () -> {
+            unfreezeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Get Balance", () -> {
             retrieveBalance();
             return MenuAction.CONTINUE;
@@ -113,7 +121,7 @@ public class UserMenu extends Menu {
         double depositAmount = keyboardInput.nextInt();
         try {
             state.getSelectedBankAccount().deposit(depositAmount);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
     }
@@ -123,9 +131,23 @@ public class UserMenu extends Menu {
         double withdrawAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().withdraw(withdrawAmount);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private void freezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.freezeAccount();
+        System.out.println(account.getAccountName() + " has been frozen.");
+        System.out.println();
+    }
+
+    private void unfreezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.unfreezeAccount();
+        System.out.println(account.getAccountName() + " has been unfrozen.");
+        System.out.println();
     }
 
     private void deleteBankAccount() {
@@ -239,7 +261,7 @@ public class UserMenu extends Menu {
         try {
             account.renameAccount(newName);
             System.out.println("Account renamed to: " + newName);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
@@ -303,7 +325,7 @@ public class UserMenu extends Menu {
         try {
             new Loan(principal, interestRate, account);
             System.out.println("Loan created successfully!");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
@@ -341,7 +363,7 @@ public class UserMenu extends Menu {
             if(!debts.contains(loan)) {
                 System.out.println("Loan has been paid off fully");
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
