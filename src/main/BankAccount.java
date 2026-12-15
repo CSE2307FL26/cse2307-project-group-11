@@ -1,8 +1,10 @@
 package main;
 
 import java.util.ArrayList;
+import java.util.function.LongSupplier;
 
 public class BankAccount {
+    private static final long SIMULATED_DAY_MILLIS = 30000;
 
     private double balance;
     private String accountName;
@@ -10,14 +12,28 @@ public class BankAccount {
     private final ArrayList<Transaction> transactions;
     private final ArrayList<Loan> debts;
     private final ArrayList<TimeBasedFee> timeBasedFees;
+    private final LongSupplier currentTimeMillis;
+    private double dailyWithdrawalLimit;
+    private double withdrawnToday;
+    private long currentDayStart;
 
     public BankAccount() {
+        this(System::currentTimeMillis);
+    }
+
+    public BankAccount(LongSupplier currentTimeMillis) {
         this.balance = 0;
         this.accountName = "Bank Account";
         this.transactions = new ArrayList<>();
         this.isFrozen = false;
         this.debts = new ArrayList<>();
         this.timeBasedFees = new ArrayList<>();
+        this.currentTimeMillis = currentTimeMillis == null
+                ? System::currentTimeMillis
+                : currentTimeMillis;
+        this.dailyWithdrawalLimit = Double.POSITIVE_INFINITY;
+        this.withdrawnToday = 0;
+        this.currentDayStart = this.currentTimeMillis.getAsLong();
     }
 
     public void deposit(double amount) throws IllegalArgumentException, IllegalStateException {
@@ -39,9 +55,39 @@ public class BankAccount {
         if (isFrozen) {
             throw new IllegalStateException("This account is frozen");
         }
+        if (amount > getRemainingDailyWithdrawal()) {
+            throw new IllegalArgumentException("This would exceed the daily withdrawal limit. You can withdraw $"
+                    + getRemainingDailyWithdrawal() + " more today");
+        }
         balance -= amount;
+        withdrawnToday += amount;
         transactions.add(new Transaction(TransactionType.WITHDRAW, amount, this, this));
 
+    }
+
+    private void updateDay() {
+        long now = currentTimeMillis.getAsLong();
+        long completedDays = (now - currentDayStart) / SIMULATED_DAY_MILLIS;
+        if (completedDays > 0) {
+            withdrawnToday = 0;
+            currentDayStart += completedDays * SIMULATED_DAY_MILLIS;
+        }
+    }
+
+    public void setDailyWithdrawalLimit(double limit) throws IllegalArgumentException {
+        if (!Double.isFinite(limit) || limit <= 0) {
+            throw new IllegalArgumentException("Daily withdrawal limit must be a positive number");
+        }
+        dailyWithdrawalLimit = limit;
+    }
+
+    public double getDailyWithdrawalLimit() {
+        return dailyWithdrawalLimit;
+    }
+
+    public double getRemainingDailyWithdrawal() {
+        updateDay();
+        return Math.max(0, dailyWithdrawalLimit - withdrawnToday);
     }
 
     public void loanPayment(Loan loan, double amount) {
