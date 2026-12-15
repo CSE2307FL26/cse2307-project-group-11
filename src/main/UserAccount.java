@@ -29,6 +29,18 @@ public class UserAccount {
         return newAccount;
     }
 
+    public BankAccount createJointBankAccount(UserAccount otherUser) {
+        if (otherUser == null) {
+            throw new IllegalArgumentException("User does not exist");
+        }
+        if (otherUser == this) {
+            throw new IllegalArgumentException("Cannot create a joint account with yourself");
+        }
+        BankAccount jointAccount = createBankAccount();
+        otherUser.bankAccounts.add(jointAccount);
+        return jointAccount;
+    }
+
     public BankAccount getAccount(int index) {
         if (index < 0 || index > bankAccounts.size()) {
             throw new IndexOutOfBoundsException("Index must be between 0 and " + (bankAccounts.size() - 1));
