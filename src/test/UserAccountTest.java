@@ -1,18 +1,18 @@
 package test;
 
-import main.Bank;
 import main.BankAccount;
 import main.UserAccount;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 public class UserAccountTest {
     @Test
     public void testNewUserAccountHasOnlyOneBankAccount() {
         UserAccount account = new UserAccount("Account", false);
         int numberOfBankAccounts = account.getBankAccounts().size();
 
-        assertEquals(1,numberOfBankAccounts);
+        assertEquals(1, numberOfBankAccounts);
     }
 
     @Test
@@ -68,7 +68,8 @@ public class UserAccountTest {
         try {
             nonAdminUser.promoteUser(promotedUser);
             fail();
-        } catch (IllegalStateException _) {}
+        } catch (IllegalStateException _) {
+        }
     }
 
     @Test
