@@ -1,10 +1,13 @@
-# 2307 Bank App – Project 26
+# project26
 
-## Project Overview
+## Team Members:
 
-The 2307 Bank App is a simple banking application built with Java. Customers can easily manage their accounts, deposit and withdraw money, transfer funds, and check their balances. Bank administrators can also manage customers and their accounts.
+* Jenny
+* Eli
+* Willow
+* 
 
-## Team Members
+## User stories
 
 - Jenny
 - Eli
@@ -44,20 +47,4 @@ The 2307 Bank App is a simple banking application built with Java. Customers can
 
 ## Is there anything that you implemented but doesn't currently work?
 
-Based on our testing so far, the total account balance, account renaming, and money transfer features are functioning as expected. These three features were successfully verified through manual testing and 15 passing JUnit tests.
-
-A minor area for improvement is handling unexpected user input in some menu options. We plan to improve input validation in future iterations to provide a smoother and more user-friendly experience.
-
 ## What commands are needed to compile and run your code from the command line?
-
-The application includes a shell script that automatically compiles and runs the program.
-
-From the root directory of the repository, execute:
-
-`./runApp.sh`
-
-If execution permission is required, run:
-
-`chmod +x runApp.sh`
-
-Then execute the script again.

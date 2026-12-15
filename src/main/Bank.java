@@ -7,29 +7,44 @@ public class Bank {
 
     public Bank() {
         accounts = new ArrayList<>();
-        accounts.add(new UserAccount("Admin 1", true));
+        createInitialAdminAccount();
+    }
+
+    private void createInitialAdminAccount() throws IllegalArgumentException{
+        UserAccount account = new UserAccount("root","root",true);
+        accounts.add(account);
     }
 
     public UserAccount createUserAccount(String accountName) {
-        UserAccount newAccount = new UserAccount(accountName);
-        if (!checkAccountNameUnique(accountName)) {
-            throw new IllegalStateException(accountName + " already exists");
+        UserAccount newAccount = new UserAccount(accountName, false);
+        if (checkAccountNameNotUnique(accountName)) {
+            throw new IllegalArgumentException(accountName + " already exists");
         }
         accounts.add(newAccount);
         return newAccount;
     }
 
-    private boolean checkAccountNameUnique(String accountName) {
-        boolean accountNameUnique = true;
-        for (UserAccount account : accounts) {
-            if (account.getAccountName().equals(accountName)) {
-                accountNameUnique = false;
-            }
+    public UserAccount createUserAccount(String accountName, String password) throws IllegalArgumentException {
+        UserAccount newAccount = new UserAccount(accountName, password, false);
+        if (checkAccountNameNotUnique(accountName)) {
+            throw new IllegalArgumentException(accountName + " already exists");
         }
-        return accountNameUnique;
+        accounts.add(newAccount);
+        return newAccount;
     }
 
-    public UserAccount getAccount(int index) {
+    private boolean checkAccountNameNotUnique(String accountName) {
+        boolean accountNameUnique = true;
+        for (UserAccount account : accounts) {
+            if (account.getUsername().equals(accountName)) {
+                accountNameUnique = false;
+                break;
+            }
+        }
+        return !accountNameUnique;
+    }
+
+    public UserAccount getAccount(int index) throws IndexOutOfBoundsException {
         if (index < 0 || index > accounts.size()) {
             throw new IndexOutOfBoundsException("Index must be between 0 and " + (accounts.size() - 1));
         }
@@ -46,7 +61,7 @@ public class Bank {
 
     public UserAccount getAccountByName(String accountName) {
         for (UserAccount account : accounts) {
-            if (account.getAccountName().equals(accountName)) {
+            if (account.getUsername().equals(accountName)) {
                 return account;
             }
         }

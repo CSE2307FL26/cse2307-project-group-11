@@ -15,31 +15,32 @@ public class MainMenu {
 
     private final UserMenu userMenu;
     private final AdminMenu adminMenu;
+    private final LoginMenu loginMenu;
 
     public MainMenu() {
-        Bank bank = new Bank();
-        UserAccount userAccount = bank.createUserAccount("Base Account");
-        BankAccount bankAccount = userAccount.getAccount(0);
         SharedMenuState state = new SharedMenuState(
                 new Scanner(System.in),
-                bank,
-                userAccount,
-                bankAccount);
+                new Bank()
+        );
         this.adminMenu = new AdminMenu(state);
-        this.userMenu = new UserMenu(state, adminMenu);
+        this.userMenu = new UserMenu(state);
+        this.loginMenu = new LoginMenu(state);
     }
 
     public void run() {
-        Menu currentMenu = userMenu;
+        Menu currentMenu = loginMenu;
         while (true) {
             Menu.MenuAction action = currentMenu.runMenu();
             switch (action) {
                 case EXIT_APP:
                     return;
-                case ENTER_ADMIN:
+                case ENTER_LOGIN_MENU:
+                    currentMenu = loginMenu;
+                    break;
+                case ENTER_ADMIN_MENU:
                     currentMenu = adminMenu;
                     break;
-                case EXIT_ADMIN:
+                case ENTER_USER_MENU:
                     currentMenu = userMenu;
                     break;
                 case CONTINUE:

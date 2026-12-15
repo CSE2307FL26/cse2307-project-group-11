@@ -1,12 +1,8 @@
 package main;
 
-public class AdminMenu extends Menu {
-    private static final String ADMIN_PASSWORD = "adminadmin"; // TODO: perhaps add real security
-    private static final String QUIT_STRING = "q";
-    private static final int LOGIN_SUCCESS = 0;
-    private static final int LOGIN_QUIT = 1;
-    private static final int LOGIN_FAIL = 2;
+import java.util.ArrayList;
 
+public class AdminMenu extends Menu {
     public AdminMenu(SharedMenuState state) {
         super(state, "You are in admin mode.");
         configureOptions();
@@ -16,71 +12,174 @@ public class AdminMenu extends Menu {
     protected void configureOptions() {
         addOption("Charge fee", () -> {
             chargeFee();
-            return MenuAction.CONTINUE;
+            return Menu.MenuAction.CONTINUE;
+        });
+        addOption("Add time based fee", () -> {
+            addTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
+        });
+        addOption("Remove time based fee", () -> {
+            removeTimeBasedFee();
+            return Menu.MenuAction.CONTINUE;
         });
         addOption("Promote User", () -> {
             promoteUserPrompt();
-            return MenuAction.CONTINUE;
+            return Menu.MenuAction.CONTINUE;
         });
-        addOption("Exit admin mode", () -> {
-            exitAdminMode();
-            return MenuAction.EXIT_ADMIN;
+        addOption("View all user accounts", () -> {
+            viewAllUserAccounts();
+            return Menu.MenuAction.CONTINUE;
         });
-        addOption("Exit the app", () -> MenuAction.EXIT_APP);
+        addOption("Log out", () -> Menu.MenuAction.ENTER_LOGIN_MENU);
+        addOption("Exit the app", () -> Menu.MenuAction.EXIT_APP);
     }
 
-    boolean adminLogin() {
-        int loginStatus = loginPrompt();
-        if (loginStatus == LOGIN_SUCCESS) {
-            System.out.println("Admin login successful, entering admin mode");
-            return true;
-        } else {
-            System.out.println("Admin login prompt exited");
-            return false;
+    private void addTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
         }
-    }
 
-    private int loginPrompt() {
-        System.out.println("Enter admin password, or type \"" + QUIT_STRING + "\" to quit: ");
-        String enteredPassword = "";
-        while (!enteredPassword.equals(ADMIN_PASSWORD) && !enteredPassword.equals(QUIT_STRING)) {
-            enteredPassword = keyboardInput.nextLine();
-            if (enteredPassword.equals(ADMIN_PASSWORD)) {
-                return LOGIN_SUCCESS;
-            } else if (enteredPassword.equals(QUIT_STRING)) {
-                return LOGIN_QUIT;
-            } else {
-                System.out.println("Incorrect admin password. Try again or type \"" + QUIT_STRING + "\" to quit: ");
+        System.out.print("How much should the fee be: ");
+        double feeAmount = keyboardInput.nextDouble();
+        System.out.print("How many seconds between fees: ");
+        double intervalSeconds = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+
+        try {
+            if (!Double.isFinite(intervalSeconds) || intervalSeconds <= 0) {
+                throw new IllegalArgumentException("Fee interval must be a positive finite number of seconds.");
             }
+            new TimeBasedFee(feeAmount, (long) (intervalSeconds * 1000), reason, targetBankAccount);
+            System.out.println("Time based fee added successfully.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
-        return LOGIN_FAIL;
+        System.out.println();
     }
 
-    private void exitAdminMode() {
-        System.out.println("Exited admin mode. ");
+    private void removeTimeBasedFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
+        }
+        ArrayList<TimeBasedFee> fees = targetBankAccount.getTimeBasedFees();
+
+        if (fees.isEmpty()) {
+            System.out.println("This account has no time-based fees.");
+            System.out.println();
+            return;
+        }
+
+        System.out.println("---Time Based Fees---");
+        for (int i = 0; i < fees.size(); i++) {
+            System.out.println((i + 1) + ": " + fees.get(i));
+        }
+
+        System.out.print("Which fee would you like to remove: ");
+        int selection = getSelection(fees.size());
+        TimeBasedFee fee = fees.get(selection - 1);
+
+        targetBankAccount.removeTimeBasedFee(fee);
+        System.out.println("Time based fee removed successfully.");
+        System.out.println();
     }
 
     private void chargeFee() {
+        BankAccount targetBankAccount = getBankAccountPrompt();
+        if (targetBankAccount == null) {
+            return;
+        }
+
         double feeAmount = -1;
         while (feeAmount < 0) {
             System.out.print("How much would you like to charge for a fee: ");
             feeAmount = keyboardInput.nextInt();
+            keyboardInput.nextLine();
         }
-        state.getSelectedBankAccount().chargeFee(feeAmount);
+        keyboardInput.nextLine();
+        System.out.print("Reason for fee: ");
+        String reason = keyboardInput.nextLine();
+        try {
+            targetBankAccount.chargeFee(feeAmount, reason);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void viewAllUserAccounts() {
+        ArrayList<UserAccount> users = state.getBank().getAllAccounts();
+
+        System.out.println("---All User Accounts---");
+        for (UserAccount user : users) {
+            System.out.println("User: " + user.getUsername());
+
+            ArrayList<BankAccount> bankAccounts = user.getBankAccounts();
+            for (int i = 0; i < bankAccounts.size(); i++) {
+                BankAccount bankAccount = bankAccounts.get(i);
+                System.out.println("  " + (i + 1) + ". " + bankAccount.getAccountName()
+                        + " - $" + bankAccount.getBalance());
+            }
+        }
+        System.out.println();
     }
 
     private void promoteUserPrompt() {
-        String userToPromote = "";
-        UserAccount promoteAccount = null;
-        while (promoteAccount == null) {
-            System.out.print("Enter the account name of the user to promote: ");
-            userToPromote = keyboardInput.nextLine();
-            promoteAccount = state.getBank().getAccountByName(userToPromote);
-            if (promoteAccount == null) {
-                System.out.println("User account with input name does not exist. ");
-            }
-        }
-        state.getUserAccount().promoteUser(promoteAccount);
+        UserAccount promoteAccount = getUserAccountPrompt();
+        state.getLoggedInUser().promoteUser(promoteAccount);
     }
 
+    private UserAccount getUserAccountPrompt() {
+        UserAccount inputAccount = null;
+        System.out.print("Enter the account name of the desired user: ");
+        String userAccountName = keyboardInput.nextLine();
+        inputAccount = state.getBank().getAccountByName(userAccountName);
+        if (inputAccount == null) {
+            System.out.println("User account with input name does not exist. ");
+        }
+
+        return inputAccount;
+    }
+
+    private BankAccount getBankAccountPrompt() {
+        UserAccount targetUserAccount = getUserAccountPrompt();
+        if (targetUserAccount == null) {
+            return null;
+        }
+
+        BankAccount targetBankAccount = null;
+        while (targetBankAccount == null) {
+            System.out.println("Select desired bank account of " + targetUserAccount.getUsername());
+            listBankAccounts(targetUserAccount);
+            int selection = getSelection(targetUserAccount.getNumberOfBankAccounts());
+            targetBankAccount = targetUserAccount.getAccount(selection - 1);
+        }
+
+        return targetBankAccount;
+    }
+
+    private int getSelection(int upperSelectionBound) {
+        int selection = -1;
+        while (true) {
+            System.out.print("Enter your selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+            if (selection < 1 || selection > upperSelectionBound) {
+                System.out.println("Invalid selection made");
+                continue;
+            }
+            break;
+        }
+
+        return selection;
+    }
+
+    private void listBankAccounts(UserAccount targetUserAccount) {
+        ArrayList<BankAccount> bankAccounts = targetUserAccount.getBankAccounts();
+        for (int i = 0; i < bankAccounts.size(); i++) {
+            System.out.println("Account " + (i + 1));
+        }
+    }
 }

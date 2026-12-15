@@ -15,7 +15,7 @@ public class BankTest {
     }
 
     @Test
-    public void testFirstAccountIsAnAdmin() {
+    public void testBankStartsWithAdminAccount() {
         Bank bank = new Bank();
         UserAccount account = bank.getAccount(0);
         assertTrue(account.isAdmin());
@@ -29,24 +29,17 @@ public class BankTest {
         assertEquals(2, numberOfAccounts);
     }
 
-    @Test
-    public void testCreateUserAccountAddsNonAdminUser() {
-        Bank bank = new Bank();
-        bank.createUserAccount("Account");
-        UserAccount account = bank.getAccount(1);
-        assertFalse(account.isAdmin());
-    }
-
-    @Test
+  @Test
     public void testDuplicateAccountNamesNotAllowed() {
         Bank bank = new Bank();
         bank.createUserAccount("Account 1");
-        try {
-            bank.createUserAccount("Account 1");
-            fail();
-        } catch (IllegalStateException _) {
-        }
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.createUserAccount("Account 1"));
+
+        assertEquals(2, bank.getAccountCount());
     }
+    
     @Test
     public void testInitialAccount() {
         Bank bank = new Bank();

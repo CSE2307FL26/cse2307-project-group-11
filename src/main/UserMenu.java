@@ -3,14 +3,22 @@ package main;
 import java.util.ArrayList;
 
 public class UserMenu extends Menu {
-    private final AdminMenu adminMenu;
-
-    public UserMenu(SharedMenuState state, AdminMenu adminMenu) {
+    public UserMenu(SharedMenuState state) {
         super(state, "Welcome to the 237 Bank App!");
-        this.adminMenu = adminMenu;
         configureOptions();
     }
 
+    @Override 
+    public MenuAction runMenu() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.println();
+        System.out.println("Logged in as: " + state.getLoggedInUser().getUsername());
+        if (account != null){
+            System.out.println("Selected account: " + account.getAccountName());
+        }
+        return super.runMenu();
+    }
+    
     @Override
     protected void configureOptions() {
         addOption("Make a deposit", () -> {
@@ -19,6 +27,18 @@ public class UserMenu extends Menu {
         });
         addOption("Make a withdrawal", () -> {
             performWithdraw();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Set daily withdrawal limit", () -> {
+            setDailyWithdrawalLimit();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Freeze selected bank account", () -> {
+            freezeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Unfreeze selected bank account", () -> {
+            unfreezeSelectedBankAccount();
             return MenuAction.CONTINUE;
         });
         addOption("Get Balance", () -> {
@@ -33,142 +53,371 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
-        addOption("List your active bank accounts", () -> {
-                    listBankAccounts();
-                    return MenuAction.CONTINUE;
-                });
-            addOption("Rename bank account", () -> {
-                renameBankAccount();
-                return MenuAction.CONTINUE;
-            });
-            addOption("Transfer money between accounts", () -> {
-                transferMoney();
-                return MenuAction.CONTINUE;
-            });
-            addOption("Login as administrator", () -> adminMenu.adminLogin()
-                    ? MenuAction.ENTER_ADMIN
-                    : MenuAction.CONTINUE);
-            addOption("Display transaction history", () -> {
-                printTransactionHistory();
-                return MenuAction.CONTINUE;
-            });
-            addOption("Select bank account", () -> {
-                selectBankAccount();
-                return MenuAction.CONTINUE;
-            });
-            addOption("Exit the app", () -> MenuAction.EXIT_APP);
+        addOption("Create a joint bank account", () -> {
+            createJointBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Delete a bank account", () -> {
+            deleteBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Rename bank account", () -> {
+            renameBankAccount();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Transfer money between accounts", () -> {
+            transferMoney();
+            return MenuAction.CONTINUE;
+        });
+        addOption("View transaction history", () -> {
+            viewTransactionHistory();
+            return MenuAction.CONTINUE;
+        });
+        addOption("View debts", () -> {
+            printDebts();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Take out a loan", () -> {
+            takeOutLoan();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Pay off a loan", () -> {
+            payOffLoan();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Change password", () -> {
+            changePassword();
+            return MenuAction.CONTINUE;
+        });
+        addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
+        addOption("Exit the app", () -> MenuAction.EXIT_APP);
+    }
+    private void viewTransactionHistory() {
+        System.out.println("--- Transaction History ---");
+        System.out.println("1. View history for selected account");
+        System.out.println("2. View history for all accounts");
+        System.out.println("3. Filter transaction history");
+        System.out.println("4. Return to main menu");
+
+        int selection = -1;
+
+        while (selection < 1 || selection > 4) {
+            System.out.print("Please make a selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+
+            if (selection < 1 || selection > 4) {
+                System.out.println("Invalid selection. Please enter a number between 1 and 4.");
+            }
         }
+
+        if (selection == 1) {
+            printTransactionHistoryOfSingleAccount(state.getSelectedBankAccount());
+        } else if (selection == 2) {
+            printTransactionHistoryOfAllAccounts();
+        } else if (selection == 3) {
+            filterTransactionHistory();
+        }
+    }
+    private void printTransactionHistoryOfAllAccounts() {
+        ArrayList<BankAccount> bankAccounts = state.getLoggedInUser().getBankAccounts();
+        for (BankAccount account : bankAccounts) {
+            printTransactionHistoryOfSingleAccount(account);
+        }
+    }
 
     private void retrieveBalance() {
         System.out.println("You have: $" + state.getSelectedBankAccount().getBalance() + " in your account.");
     }
 
     private void retrieveTotalBalance() {
-        double totalBalance = TotalAccountBalance.calculateTotalBalance(state.getUserAccount());
+        double totalBalance = state.getLoggedInUser().calculateTotalBalance();
         System.out.println("You have: $" + totalBalance + " in all your accounts.");
     }
 
     private void performDeposit() {
-        double depositAmount = -1;
-        while (depositAmount < 0) {
-            System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
+        System.out.print("How much would you like to deposit: ");
+        double depositAmount = keyboardInput.nextInt();
+        try {
+            state.getSelectedBankAccount().deposit(depositAmount);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
         }
-        state.getSelectedBankAccount().deposit(depositAmount);
     }
 
     private void performWithdraw() {
-        double withdrawAmount = -1;
-        while (withdrawAmount <= 0) {
-            System.out.print("How much would you like to withdraw: ");
-            withdrawAmount = keyboardInput.nextDouble();
-        }
-
+        System.out.print("How much would you like to withdraw: ");
+        double withdrawAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().withdraw(withdrawAmount);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Invalid withdrawal amount.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
         }
     }
 
-    private void selectBankAccount() {
-        int accountIndex = -1;
-        int accountCount = state.getUserAccount().getBankAccounts().size();
-        if (accountCount == 0) {
-            System.out.println("You do not have any active bank accounts. ");
-            return;
+    private void setDailyWithdrawalLimit() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.print("Enter a daily withdrawal limit for " + account.getAccountName() + ": ");
+        double limit = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+        try {
+            account.setDailyWithdrawalLimit(limit);
+            System.out.println("Daily withdrawal limit set to $" + limit);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
-        while (accountIndex < 0 || accountIndex >= state.getUserAccount().getBankAccounts().size()) {
-            System.out.print("Enter the account number to select: ");
-            accountIndex = keyboardInput.nextInt();
-            if (accountIndex >= state.getUserAccount().getBankAccounts().size()) {
-                System.out.println("Invalid account number, you only have " + accountCount + " bank accounts. ");
-            }
+        System.out.println();
+    }
+
+    private void freezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.freezeAccount();
+        System.out.println(account.getAccountName() + " has been frozen.");
+        System.out.println();
+    }
+
+    private void unfreezeSelectedBankAccount() {
+        BankAccount account = state.getSelectedBankAccount();
+        account.unfreezeAccount();
+        System.out.println(account.getAccountName() + " has been unfrozen.");
+        System.out.println();
+    }
+
+    private void deleteBankAccount() {
+        state.getLoggedInUser().printBankAccountNames();
+        System.out.print("Which account would you like to delete:");
+        int selection = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+        try {
+            state.getLoggedInUser().deleteAccount(selection);
+        } catch (IndexOutOfBoundsException | IllegalStateException e) {
+            System.out.println(e.getMessage());
         }
-        state.setSelectedBankAccount(state.getUserAccount().getBankAccounts().get(accountIndex));
-        System.out.println("Successfully selected account " + accountIndex);
     }
 
     private void createBankAccount() {
-        state.getUserAccount().createBankAccount();
-
+        BankAccount newAccount = state.getLoggedInUser().createBankAccount();
+        state.setSelectedBankAccount(newAccount);
         System.out.println("New account created successfully!");
-        System.out.println("Total accounts: " + state.getBank().getAccountCount());
+        System.out.println("Total accounts: " + state.getLoggedInUser().getNumberOfBankAccounts());
+        System.out.println();
     }
 
-    private void listBankAccounts() {
-        System.out.println("---Your Active Bank accounts---");
-
-        for (int accountIndex = 0; accountIndex < state.getUserAccount().getBankAccounts().size(); accountIndex++) {
-            BankAccount bankAccount = state.getUserAccount().getBankAccounts().get(accountIndex);
-            if (bankAccount == state.getSelectedBankAccount()) {
-                System.out.print("(selected) ");
-            }
-            System.out.println("#" + accountIndex + ": ");
-            System.out.println(bankAccount);
+    private void createJointBankAccount() {
+        System.out.print("Enter the username to share the account with: ");
+        String otherUsername = keyboardInput.nextLine();
+        UserAccount otherUser = state.getBank().getAccountByName(otherUsername);
+        try {
+            BankAccount jointAccount = state.getLoggedInUser().createJointBankAccount(otherUser);
+            state.setSelectedBankAccount(jointAccount);
+            System.out.println("Joint account created with " + otherUsername + ".");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
+        System.out.println();
     }
 
-    private void printTransactionHistory() {
-        ArrayList<Transaction> transactions = state.getSelectedBankAccount().getTransactionHistory();
-        System.out.println("---Transaction History---");
+    private void printTransactionHistoryOfSingleAccount(BankAccount account) {
+        ArrayList<Transaction> transactions = account.getTransactionHistory();
+        System.out.println("---Transaction History for " + account + "---");
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+        System.out.println();
+    }
+
+    private void filterTransactionHistory() {
+        BankAccount account = selectAccountForHistory();
+
+        if (account == null) {
+            return;
+        }
+
+        System.out.println("---Filter Transaction History---");
+        int i = 1;
+        for(TransactionType type : TransactionType.values())
+        {
+            System.out.println(i + ". " + type);
+            i++;
+        }
+
+        int selected = getSelection();
+        if(selected < 1 || selected > TransactionType.values().length)
+        {
+            System.out.println("Invalid Choice. Enter a value in range " + 1 + " through " + TransactionType.values().length);
+            return;
+        }
+
+        ArrayList<Transaction> transactions =
+                account.getTransactionsByType(TransactionType.values()[selected - 1]);
+
+        System.out.println("---Filtered Transaction History: "
+                + account.getAccountName() + " (Account "
+                + (state.getLoggedInUser().getBankAccounts()
+                .indexOf(account) + 1) + ")---");
+
+        if (transactions.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+
         for (Transaction transaction : transactions) {
             System.out.println(transaction);
         }
     }
 
-    private void renameBankAccount() {
-        ArrayList<BankAccount> accounts = state.getUserAccount().getBankAccounts();
+    private BankAccount selectAccountForHistory() {
+        ArrayList<BankAccount> accounts =
+                state.getLoggedInUser().getBankAccounts();
 
         System.out.println("---Your Bank Accounts---");
 
         for (int i = 0; i < accounts.size(); i++) {
-            System.out.println((i + 1) + ". " + accounts.get(i).getAccountName());
+            System.out.println((i + 1) + ". "
+                    + accounts.get(i).getAccountName()
+                    + " - $" + accounts.get(i).getBalance());
         }
 
-        System.out.print("Which account would you like to rename? ");
+        System.out.println((accounts.size() + 1) + ". Return to main menu");
+        System.out.print("Which account would you like to view? ");
+
         int selection = keyboardInput.nextInt();
-        keyboardInput.nextLine();
+
+        if (selection == accounts.size() + 1) {
+            return null;
+        }
+
         if (selection < 1 || selection > accounts.size()) {
             System.out.println("Invalid account selection.");
-            return;
+            return null;
         }
 
-        BankAccount account = accounts.get(selection - 1);
+        return accounts.get(selection - 1);
+    }
+
+    private void renameBankAccount() {
+        state.getLoggedInUser().printBankAccountNames();
+        System.out.println("Which account would you like to rename? ");
+        BankAccount account = getBankAccountFromKeyboard();
+        if (account == null) {
+            return;
+        }
         System.out.println("Current account name: " + account.getAccountName());
         System.out.print("Enter a new account name: ");
         String newName = keyboardInput.nextLine();
+        try {
+            account.renameAccount(newName);
+            System.out.println("Account renamed to: " + newName);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
+    }
+
+    private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException {
+        UserAccount user = state.getLoggedInUser();
+        BankAccount account = null;
+        while (account == null) {
+            System.out.print("Enter your selection (or 'q' to quit): ");
+            String userInput = keyboardInput.nextLine();
+            if (userInput.equalsIgnoreCase("q")) {
+                return null;
+            }
+            int selection;
+            try {
+                selection = Integer.parseInt(userInput);
+            } catch (NumberFormatException _) {
+                System.out.println("Invalid selection");
+                continue;
+            }
+            if (selection < 1 || selection > user.getNumberOfBankAccounts()) {
+                System.out.println("Make a selection between 1 and " + user.getNumberOfBankAccounts());
+                System.out.println();
+                continue;
+            }
+            account = user.getAccount(selection - 1);
+        }
+        return account;
+    }
+
+    private void printDebts() {
+        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
+        boolean hasDebts = false;
+
+        for (BankAccount account : accounts) {
+            ArrayList<Loan> debts = account.getDebts();
+            if (!debts.isEmpty()) {
+                hasDebts = true;
+                System.out.println("Account: " + account.getAccountName());
+                for (int i = 0; i < debts.size(); i++) {
+                    Loan loan = debts.get(i);
+                    System.out.println((i + 1) + ": " + loan);
+                }
+            }
+        }
+
+        if (!hasDebts) {
+            System.out.println("You have no debts.");
+        }
+        System.out.println();
+    }
+
+    private void takeOutLoan() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.print("How much would you like to borrow: ");
+        double principal = keyboardInput.nextDouble();
+        System.out.print("What is the monthly interest rate (percent): ");
+        double interestRate = keyboardInput.nextDouble();
 
         try {
-            RenameAccount.renameAccount(account, newName);
-            System.out.println("Account renamed to: " + account.getAccountName());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Invalid account name.");
+            new Loan(principal, interestRate, account);
+            System.out.println("Loan created successfully!");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
         }
+        System.out.println();
+    }
+
+    private void payOffLoan() {
+        BankAccount account = state.getSelectedBankAccount();
+        ArrayList<Loan> debts = account.getDebts();
+
+        if (debts.isEmpty()) {
+            System.out.println("This account has no debts.");
+            return;
+        }
+
+        System.out.println("---Your Loans---");
+        for (int i = 0; i < debts.size(); i++) {
+            Loan loan = debts.get(i);
+            System.out.println((i + 1) + ". " + loan);
+        }
+
+        System.out.print("Which loan would you like to pay: ");
+        int selection = keyboardInput.nextInt();
+        if (selection < 1 || selection > debts.size()) {
+            System.out.println("Invalid loan selection.");
+            return;
+        }
+
+        System.out.print("How much would you like to pay: ");
+        double amount = keyboardInput.nextDouble();
+
+        try {
+            Loan loan = debts.get(selection - 1);
+            account.loanPayment(loan,amount);
+            System.out.println("Payment completed successfully!");
+            if(!debts.contains(loan)) {
+                System.out.println("Loan has been paid off fully");
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
     }
 
     private void transferMoney() {
-        ArrayList<BankAccount> accounts = state.getUserAccount().getBankAccounts();
+        ArrayList<BankAccount> accounts = state.getLoggedInUser().getBankAccounts();
 
         if (accounts.size() < 2) {
             System.out.println("You need at least two bank accounts to transfer money.");
@@ -198,12 +447,40 @@ public class UserMenu extends Menu {
         double amount = keyboardInput.nextDouble();
 
         try {
-            AccountTransfer.transferMoney(accounts.get(from - 1),
-                    accounts.get(to - 1), amount);
+            accounts.get(from - 1).transferMoney(accounts.get(to - 1), amount);
             System.out.println("Transfer completed successfully!");
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+        System.out.println();
     }
 
+    private void changePassword() {
+        UserAccount account = state.getLoggedInUser();
+
+        System.out.println("---Change Password---");
+
+        System.out.print("Enter current password: ");
+        String currentPassword = keyboardInput.nextLine();
+
+        System.out.print("Enter new password: ");
+        String newPassword = keyboardInput.nextLine();
+
+        System.out.print("Confirm new password: ");
+        String confirmPassword = keyboardInput.nextLine();
+
+        if (!newPassword.equals(confirmPassword)) {
+            System.out.println("Passwords do not match.");
+            return;
+        }
+
+        try {
+            account.changePassword(currentPassword, newPassword);
+            System.out.println("Password changed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println();
+    }
 }
