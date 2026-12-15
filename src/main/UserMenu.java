@@ -242,7 +242,7 @@ public class UserMenu extends Menu {
             i++;
         }
 
-        int selected = getSelection();
+        int selected = getSelection(TransactionType.values().length);
         if (selected < 1 || selected > TransactionType.values().length) {
             System.out.println(
                     "Invalid Choice. Enter a value in range " + 1 + " through " + TransactionType.values().length);
