@@ -29,6 +29,10 @@ public class UserMenu extends Menu {
             performWithdraw();
             return MenuAction.CONTINUE;
         });
+        addOption("Set daily withdrawal limit", () -> {
+            setDailyWithdrawalLimit();
+            return MenuAction.CONTINUE;
+        });
         addOption("Freeze selected bank account", () -> {
             freezeSelectedBankAccount();
             return MenuAction.CONTINUE;
@@ -149,6 +153,20 @@ public class UserMenu extends Menu {
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private void setDailyWithdrawalLimit() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.print("Enter a daily withdrawal limit for " + account.getAccountName() + ": ");
+        double limit = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+        try {
+            account.setDailyWithdrawalLimit(limit);
+            System.out.println("Daily withdrawal limit set to $" + limit);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println();
     }
 
     private void freezeSelectedBankAccount() {
