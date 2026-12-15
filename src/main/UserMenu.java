@@ -89,8 +89,20 @@ public class UserMenu extends Menu {
             changePassword();
             return MenuAction.CONTINUE;
         });
+        addOption("Change selected bank account", () -> {
+            changeSelectedBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
+    }
+
+    private void changeSelectedBankAccount() {
+        BankAccount bankAccount = getBankAccountFromKeyboard();
+        if(bankAccount == null) {
+            return;
+        }
+        state.setSelectedBankAccount(bankAccount);
     }
 
     private void viewTransactionHistory() {
@@ -186,12 +198,17 @@ public class UserMenu extends Menu {
     }
 
     private void deleteBankAccount() {
-        state.getLoggedInUser().printBankAccountNames();
-        System.out.print("Which account would you like to delete:");
-        int selection = keyboardInput.nextInt();
-        keyboardInput.nextLine();
+        UserAccount user = state.getLoggedInUser();
+        BankAccount targetAccount = getBankAccountFromKeyboard();
+        if (targetAccount == null) {
+            return;
+        }
+        if (targetAccount == state.getSelectedBankAccount()) {
+            System.out.println("Please change bank accounts before deleting");
+            return;
+        }
         try {
-            state.getLoggedInUser().deleteAccount(selection - 1);
+            user.deleteAccount(targetAccount);
         } catch (IndexOutOfBoundsException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
@@ -316,6 +333,7 @@ public class UserMenu extends Menu {
 
     private BankAccount getBankAccountFromKeyboard() throws IndexOutOfBoundsException {
         UserAccount user = state.getLoggedInUser();
+        user.printBankAccountNames();
         BankAccount account = null;
         while (account == null) {
             System.out.print("Enter your selection (or 'q' to quit): ");
