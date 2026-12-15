@@ -130,10 +130,9 @@ public class AdminMenu extends Menu {
         double feeAmount = -1;
         while (feeAmount < 0) {
             System.out.print("How much would you like to charge for a fee: ");
-            feeAmount = keyboardInput.nextInt();
+            feeAmount = keyboardInput.nextDouble();
             keyboardInput.nextLine();
         }
-        keyboardInput.nextLine();
         System.out.print("Reason for fee: ");
         String reason = keyboardInput.nextLine();
         try {
@@ -193,21 +192,6 @@ public class AdminMenu extends Menu {
         return targetBankAccount;
     }
 
-    private int getSelection(int upperSelectionBound) {
-        int selection = -1;
-        while (true) {
-            System.out.print("Enter your selection: ");
-            selection = keyboardInput.nextInt();
-            keyboardInput.nextLine();
-            if (selection < 1 || selection > upperSelectionBound) {
-                System.out.println("Invalid selection made");
-                continue;
-            }
-            break;
-        }
-
-        return selection;
-    }
 
     private void listBankAccounts(UserAccount targetUserAccount) {
         ArrayList<BankAccount> bankAccounts = targetUserAccount.getBankAccounts();

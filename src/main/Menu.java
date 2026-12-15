@@ -52,19 +52,25 @@ public abstract class Menu {
         return MenuAction.CONTINUE;
     }
 
-    protected  int getSelection() {
+    protected  int getSelection(int upperSelectionBound) {
         int selection = -1;
-        while (selection < 1 || selection > options.size()) {
-            System.out.print("Please make a selection: ");
+        while (true) {
+            System.out.print("Enter your selection: ");
             selection = keyboardInput.nextInt();
             keyboardInput.nextLine();
+            if (selection < 1 || selection > upperSelectionBound) {
+                System.out.println("Invalid selection made");
+                continue;
+            }
+            break;
         }
+
         return selection;
     }
 
     public MenuAction runMenu() {
         displayOptions();
-        int selection = getSelection();
+        int selection = getSelection(options.size());
         return processInput(selection);
     }
 }

@@ -166,4 +166,37 @@ public class UserAccountTest {
                 () -> user.changePassword("1234", "1234"));
         assertEquals("1234", user.getPassword());
     }
+
+    @Test
+    public void testJointAccountIsSharedByBothUsers() {
+        UserAccount user = new UserAccount("User", false);
+        UserAccount other = new UserAccount("Other", false);
+
+        BankAccount joint = user.createJointBankAccount(other);
+
+        assertEquals(2, user.getNumberOfBankAccounts());
+        assertEquals(2, other.getNumberOfBankAccounts());
+        assertTrue(user.getBankAccounts().contains(joint));
+        assertTrue(other.getBankAccounts().contains(joint));
+    }
+
+    @Test
+    public void testJointAccountDepositVisibleToBothUsers() {
+        UserAccount user = new UserAccount("User", false);
+        UserAccount other = new UserAccount("Other", false);
+
+        BankAccount joint = user.createJointBankAccount(other);
+        joint.deposit(50);
+
+        assertEquals(50, other.getAccount(1).getBalance());
+    }
+
+    @Test
+    public void testJointAccountWithSelfOrNullThrows() {
+        UserAccount user = new UserAccount("User", false);
+
+        assertThrows(IllegalArgumentException.class, () -> user.createJointBankAccount(user));
+        assertThrows(IllegalArgumentException.class, () -> user.createJointBankAccount(null));
+        assertEquals(1, user.getNumberOfBankAccounts());
+    }
 }
