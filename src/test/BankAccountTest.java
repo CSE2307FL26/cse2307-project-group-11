@@ -3,18 +3,15 @@ package test;
 import main.Bank;
 import main.BankAccount;
 import main.Transaction;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import main.TransactionType;
 import main.UserAccount;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class BankAccountTest {
 
@@ -218,6 +215,8 @@ public class BankAccountTest {
 
         assertEquals(0, account2.getTransactionsByType(TransactionType.WITHDRAW).size());
     }
+
+    @Test
     public void testDefaultAccountName() {
         BankAccount account = new BankAccount();
         assertEquals("Bank Account", account.getAccountName());
@@ -370,4 +369,3 @@ public class BankAccountTest {
         assertThrows(IllegalStateException.class, () -> testAccount.loanBorrow(100,10));
     }
 }
-
