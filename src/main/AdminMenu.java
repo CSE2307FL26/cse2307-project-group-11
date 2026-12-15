@@ -96,10 +96,9 @@ public class AdminMenu extends Menu {
         double feeAmount = -1;
         while (feeAmount < 0) {
             System.out.print("How much would you like to charge for a fee: ");
-            feeAmount = keyboardInput.nextInt();
+            feeAmount = keyboardInput.nextDouble();
             keyboardInput.nextLine();
         }
-        keyboardInput.nextLine();
         System.out.print("Reason for fee: ");
         String reason = keyboardInput.nextLine();
         try {
