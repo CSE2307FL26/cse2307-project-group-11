@@ -379,4 +379,45 @@ public class BankAccountTest {
         testAccount.unfreezeAccount();
         assertDoesNotThrow(() -> testAccount.deposit(10));
     }
+
+    @Test
+    public void testWithdrawalOverDailyLimitThrows() {
+        BankAccount account = new BankAccount();
+        account.deposit(500);
+        account.setDailyWithdrawalLimit(100);
+
+        account.withdraw(60);
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(50));
+        assertEquals(440, account.getBalance(), 0.01);
+        assertEquals(40, account.getRemainingDailyWithdrawal(), 0.01);
+    }
+
+    @Test
+    public void testDailyWithdrawalLimitResetsAfterSimulatedDay() {
+        long[] now = {1000}; // so the lambda can scope the value
+        BankAccount account = new BankAccount(() -> now[0]);
+        account.deposit(500);
+        account.setDailyWithdrawalLimit(100);
+        account.withdraw(100);
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(1));
+
+        now[0] += 300000;
+
+        assertEquals(100, account.getRemainingDailyWithdrawal(), 0.01);
+        assertDoesNotThrow(() -> account.withdraw(100));
+    }
+
+    @Test
+    public void testNoDailyWithdrawalLimitByDefault() {
+        BankAccount account = new BankAccount();
+        account.deposit(1000000);
+        assertDoesNotThrow(() -> account.withdraw(1000000));
+    }
+
+    @Test
+    public void testInvalidDailyWithdrawalLimitThrows() {
+        BankAccount account = new BankAccount();
+        assertThrows(IllegalArgumentException.class, () -> account.setDailyWithdrawalLimit(0));
+        assertThrows(IllegalArgumentException.class, () -> account.setDailyWithdrawalLimit(-5));
+    }
 }
