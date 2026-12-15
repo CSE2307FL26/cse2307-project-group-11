@@ -26,6 +26,10 @@ public class UserMenu extends Menu {
             retrieveTotalBalance();
             return MenuAction.CONTINUE;
         });
+        addOption("Switch bank account", () -> {
+            switchBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Create an additional bank account", () -> {
             createBankAccount();
             return MenuAction.CONTINUE;
@@ -123,6 +127,39 @@ public class UserMenu extends Menu {
         state.setSelectedBankAccount(newAccount);
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getLoggedInUser().getNumberOfBankAccounts());
+        System.out.println();
+    }
+
+    private void switchBankAccount() {
+        ArrayList<BankAccount> accounts =
+                state.getLoggedInUser().getBankAccounts();
+        System.out.println("--- Your Bank Accounts ---");
+        for (int i = 0; i < accounts.size(); i++) {
+            BankAccount account = accounts.get(i);
+            System.out.print((i + 1) + ". " + account.getAccountName());
+            if (account == state.getSelectedBankAccount()) {
+                System.out.print(" (Currently selected)");
+            }
+            System.out.println();
+        }
+        System.out.println((accounts.size() + 1) + ". Return to main menu");
+        int selection = -1;
+        while (selection < 1 || selection > accounts.size() + 1) {
+            System.out.print("Please make a selection: ");
+            selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
+            if (selection < 1 || selection > accounts.size() + 1) {
+                System.out.println("Invalid account selection.");
+            }
+        }
+        if (selection == accounts.size() + 1) {
+            return;
+        }
+        BankAccount selectedAccount = accounts.get(selection - 1);
+        state.setSelectedBankAccount(selectedAccount);
+
+        System.out.println("Successfully switched to "
+                + selectedAccount.getAccountName() + "!");
         System.out.println();
     }
 

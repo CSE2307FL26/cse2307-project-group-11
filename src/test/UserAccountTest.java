@@ -2,10 +2,13 @@ package test;
 
 import main.Bank;
 import main.BankAccount;
+import main.SharedMenuState;
 import main.UserAccount;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Scanner;
 public class UserAccountTest {
     @Test
     public void testNewUserAccountHasOnlyOneBankAccount() {
@@ -133,5 +136,45 @@ public class UserAccountTest {
         UserAccount user = new UserAccount("Account", false);
         user.createBankAccount().chargeFee(10);
         assertThrows(IllegalStateException.class, () -> user.deleteAccount(1));
+    }
+
+    @Test
+    public void testSwitchBankAccount() {
+        UserAccount user = new UserAccount("Account", false);
+        BankAccount account1 = user.getAccount(0);
+        BankAccount account2 = user.createBankAccount();
+        SharedMenuState state = new SharedMenuState(new Scanner(""), new Bank());
+        state.setLoggedInUser(user);
+        state.setSelectedBankAccount(account1);
+        state.setSelectedBankAccount(account2);
+        assertSame(account2, state.getSelectedBankAccount());
+    }
+
+    @Test
+    public void testSwitchBackToOriginalAccount() {
+        UserAccount user = new UserAccount("Account", false);
+        BankAccount account1 = user.getAccount(0);
+        BankAccount account2 = user.createBankAccount();
+        SharedMenuState state = new SharedMenuState(new Scanner(""), new Bank());
+        state.setLoggedInUser(user);
+        state.setSelectedBankAccount(account1);
+        state.setSelectedBankAccount(account2);
+        state.setSelectedBankAccount(account1);
+        assertSame(account1, state.getSelectedBankAccount());
+    }
+
+    @Test
+    public void testDepositAfterSwitchingAccount() {
+        UserAccount user = new UserAccount("Account", false);
+        BankAccount account1 = user.getAccount(0);
+        BankAccount account2 = user.createBankAccount();
+        account1.deposit(100);
+        SharedMenuState state = new SharedMenuState(new Scanner(""), new Bank());
+        state.setLoggedInUser(user);
+        state.setSelectedBankAccount(account1);
+        state.setSelectedBankAccount(account2);
+        state.getSelectedBankAccount().deposit(200);
+        assertEquals(100, account1.getBalance(), 0.01);
+        assertEquals(200, account2.getBalance(), 0.01);
     }
 }

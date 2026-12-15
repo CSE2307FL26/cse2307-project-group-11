@@ -3,7 +3,6 @@ package test;
 import main.Bank;
 import main.BankAccount;
 import main.Transaction;
-import main.AccountTransfer;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import main.TransactionType;
