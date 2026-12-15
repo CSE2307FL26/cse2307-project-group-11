@@ -139,7 +139,7 @@ public class UserMenu extends Menu {
 
     private void performDeposit() {
         System.out.print("How much would you like to deposit: ");
-        double depositAmount = keyboardInput.nextInt();
+        double depositAmount = keyboardInput.nextDouble();
         try {
             state.getSelectedBankAccount().deposit(depositAmount);
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -449,7 +449,7 @@ public class UserMenu extends Menu {
         try {
             accounts.get(from - 1).transferMoney(accounts.get(to - 1), amount);
             System.out.println("Transfer completed successfully!");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
         }
         System.out.println();
