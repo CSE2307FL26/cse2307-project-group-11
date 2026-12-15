@@ -49,6 +49,10 @@ public class UserMenu extends Menu {
             createBankAccount();
             return MenuAction.CONTINUE;
         });
+        addOption("Create a joint bank account", () -> {
+            createJointBankAccount();
+            return MenuAction.CONTINUE;
+        });
         addOption("Delete a bank account", () -> {
             deleteBankAccount();
             return MenuAction.CONTINUE;
@@ -178,6 +182,20 @@ public class UserMenu extends Menu {
         state.setSelectedBankAccount(newAccount);
         System.out.println("New account created successfully!");
         System.out.println("Total accounts: " + state.getLoggedInUser().getNumberOfBankAccounts());
+        System.out.println();
+    }
+
+    private void createJointBankAccount() {
+        System.out.print("Enter the username to share the account with: ");
+        String otherUsername = keyboardInput.nextLine();
+        UserAccount otherUser = state.getBank().getAccountByName(otherUsername);
+        try {
+            BankAccount jointAccount = state.getLoggedInUser().createJointBankAccount(otherUser);
+            state.setSelectedBankAccount(jointAccount);
+            System.out.println("Joint account created with " + otherUsername + ".");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
         System.out.println();
     }
 
