@@ -59,6 +59,10 @@ public final class Transaction {
         return transactionType;
     }
 
+    public double transactionAmount() {
+        return transactionAmount;
+    }
+
     public String reason() {
         return reason;
     }
