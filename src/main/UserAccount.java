@@ -26,6 +26,7 @@ public class UserAccount {
     public BankAccount createBankAccount() {
         BankAccount newAccount = new BankAccount();
         bankAccounts.add(newAccount);
+        newAccount.renameAccount("Bank Account " + bankAccounts.size());
         return newAccount;
     }
 
@@ -62,18 +63,20 @@ public class UserAccount {
         other.isAdmin = true;
     }
 
-    public void deleteAccount(int index) throws IndexOutOfBoundsException, IllegalStateException {
-        if (index < 0 || index >= bankAccounts.size()) {
-            throw new IndexOutOfBoundsException("Index must be between 0 and " + bankAccounts.size());
-        }
+    public void deleteAccount(BankAccount selectedAccount) throws IllegalStateException {
         if (bankAccounts.size() == 1) {
             throw new IllegalStateException("A user must have at least one bank account");
         }
-        BankAccount selectedAccount = bankAccounts.get(index);
-        if(selectedAccount.getBalance() != 0) {
-            throw new IllegalStateException(selectedAccount + " has a non-zero balance");
+        if(selectedAccount.getBalance() > 0) {
+            throw new IllegalStateException(selectedAccount + " has money in the account");
         }
-        bankAccounts.remove(index);
+        if(selectedAccount.getBalance() < 0) {
+            throw new IllegalStateException(selectedAccount + " has outstanding fees");
+        }
+        if(!selectedAccount.getDebts().isEmpty()) {
+            throw new IllegalStateException(selectedAccount + " has outstanding loans");
+        }
+        bankAccounts.remove(selectedAccount);
     }
 
     public boolean isAdmin() {
