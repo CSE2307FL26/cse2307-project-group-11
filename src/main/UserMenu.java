@@ -8,6 +8,17 @@ public class UserMenu extends Menu {
         configureOptions();
     }
 
+    @Override 
+    public MenuAction runMenu() {
+        BankAccount account = state.getSelectedBankAccount();
+        System.out.println();
+        System.out.println("Logged in as: " + state.getLoggedInUser().getUsername());
+        if (account != null){
+            System.out.println("Selected account: " + account.getAccountName());
+        }
+        return super.runMenu();
+    }
+    
     @Override
     protected void configureOptions() {
         addOption("Make a deposit", () -> {
