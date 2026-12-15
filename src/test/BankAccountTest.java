@@ -1,10 +1,6 @@
 package test;
 
-import main.Bank;
-import main.BankAccount;
-import main.Transaction;
-import main.TransactionType;
-import main.UserAccount;
+import main.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -378,6 +374,21 @@ public class BankAccountTest {
         testAccount.freezeAccount();
         testAccount.unfreezeAccount();
         assertDoesNotThrow(() -> testAccount.deposit(10));
+    }
+
+    @Test
+    public void testFrozenAccountCannotTakeOutLoans() {
+        BankAccount testAccount = new BankAccount();
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.loanBorrow(100,10));
+    }
+
+    @Test
+    public void testFrozenAccountCannotPayOffLoans() {
+        BankAccount testAccount = new BankAccount();
+        Loan loan = testAccount.loanBorrow(100,0);
+        testAccount.freezeAccount();
+        assertThrows(IllegalStateException.class, () -> testAccount.loanPayment(loan, 10));
     }
 
     @Test

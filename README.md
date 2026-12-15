@@ -32,10 +32,11 @@
 1. An admin should be able to add time based fees to users with attached fee reasoning that shows in transaction history.
 2. A bank customer should be able to take out a loan with time based interest fees.
 3. A bank administrator should be able to view all user accounts and their respective bank accounts list.
-4. A bank customer should be able to log in to, log out of, and create password protected accounts from a dedicated login menu
-5. A bank customer should be able to change their password by verifying their current password.
-6. A bank administrator should be able to freeze/unfreeze an existing bank account.
-7. A bank customer should be able to set a daily withdrawal limit for an account.
+4. A bank customer should be able to create joint bank accounts shared with another customer of the app.
+5. A bank customer should be able to log in to, log out of, and create password protected accounts from a dedicated login menu
+6. A bank customer should be able to change their password by verifying their current password.
+7. A bank administrator should be able to freeze/unfreeze an existing bank account.
+8. A bank customer should be able to set a daily withdrawal limit for an account.
 
 
 
