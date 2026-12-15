@@ -58,6 +58,10 @@ public class UserMenu extends Menu {
             payOffLoan();
             return MenuAction.CONTINUE;
         });
+        addOption("Change password", () -> {
+            changePassword();
+            return MenuAction.CONTINUE;
+        });
         addOption("Log out", () -> MenuAction.ENTER_LOGIN_MENU);
         addOption("Exit the app", () -> MenuAction.EXIT_APP);
     }
@@ -382,4 +386,32 @@ public class UserMenu extends Menu {
         System.out.println();
     }
 
+    private void changePassword() {
+        UserAccount account = state.getLoggedInUser();
+
+        System.out.println("---Change Password---");
+
+        System.out.print("Enter current password: ");
+        String currentPassword = keyboardInput.nextLine();
+
+        System.out.print("Enter new password: ");
+        String newPassword = keyboardInput.nextLine();
+
+        System.out.print("Confirm new password: ");
+        String confirmPassword = keyboardInput.nextLine();
+
+        if (!newPassword.equals(confirmPassword)) {
+            System.out.println("Passwords do not match.");
+            return;
+        }
+
+        try {
+            account.changePassword(currentPassword, newPassword);
+            System.out.println("Password changed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println();
+    }
 }

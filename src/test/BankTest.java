@@ -29,16 +29,17 @@ public class BankTest {
         assertEquals(2, numberOfAccounts);
     }
 
-    @Test
+  @Test
     public void testDuplicateAccountNamesNotAllowed() {
         Bank bank = new Bank();
         bank.createUserAccount("Account 1");
-        try {
-            bank.createUserAccount("Account 1");
-            fail();
-        } catch (IllegalStateException _) {
-        }
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.createUserAccount("Account 1"));
+
+        assertEquals(2, bank.getAccountCount());
     }
+    
     @Test
     public void testInitialAccount() {
         Bank bank = new Bank();
