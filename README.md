@@ -38,7 +38,8 @@
 6. A bank customer should be able to change their password by verifying their current password.
 7. A bank administrator should be able to freeze/unfreeze an existing bank account.
 8. A bank customer should be able to set a daily withdrawal limit for an account.
-
+9. A bank customer should be able to see which bank account is currently selected.
+10. A bank customer should be able to filter their transaction history by transaction type, such as deposits, withdrawals, and transfers.
 
 
 ## Is there anything that you implemented but doesn't currently work?
@@ -57,3 +58,8 @@ If execution permission is required, run:
 `chmod +x runApp.sh`
 
 Then execute the script again.
+
+To access the built-in account, select either "Login as user" or "Login as admin" and use the following default credentials:
+- Username: root
+- Password: root
+The same credentials can be used to access both customer and administrator functionalities without creating a new account.
