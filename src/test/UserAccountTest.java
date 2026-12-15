@@ -109,9 +109,9 @@ public class UserAccountTest {
     @Test
     public void testUserCanDeleteEmptyAccount() {
         UserAccount user = new UserAccount("Account", false);
-        user.createBankAccount();
+        BankAccount bankAccount = user.createBankAccount();
         int originalNumberOfAccounts = user.getNumberOfBankAccounts();
-        user.deleteAccount(1);
+        user.deleteAccount(bankAccount);
         int newNumberOfAccounts = user.getNumberOfBankAccounts();
         assertEquals(1, originalNumberOfAccounts - newNumberOfAccounts);
     }
@@ -119,21 +119,23 @@ public class UserAccountTest {
     @Test
     public void testUserCannotHaveLessThanOneBankAccount() {
         UserAccount user = new UserAccount("Account", false);
-        assertThrows(IllegalStateException.class, () -> user.deleteAccount(0));
+        assertThrows(IllegalStateException.class, () -> user.deleteAccount(user.getAccount(0)));
     }
 
     @Test
     public void testOnlyEmptyAccountsCanBeDeleted() {
         UserAccount user = new UserAccount("Account", false);
-        user.createBankAccount().deposit(100);
-        assertThrows(IllegalStateException.class, () -> user.deleteAccount(1));
+        BankAccount bankAccount = user.createBankAccount();
+        bankAccount.deposit(100);
+        assertThrows(IllegalStateException.class, () -> user.deleteAccount(bankAccount));
     }
 
     @Test
     public void testNegativeBalanceAccountsCannotBeDeleted() {
         UserAccount user = new UserAccount("Account", false);
-        user.createBankAccount().chargeFee(10);
-        assertThrows(IllegalStateException.class, () -> user.deleteAccount(1));
+        BankAccount bankAccount = user.createBankAccount();
+        bankAccount.chargeFee(10);
+        assertThrows(IllegalStateException.class, () -> user.deleteAccount(bankAccount));
     }
 
     @Test
