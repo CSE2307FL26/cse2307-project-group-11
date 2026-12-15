@@ -23,22 +23,24 @@ The 2307 Bank App is a simple banking application built with Java. Customers can
 
 1. Multiple bank customers should be able to create individual user accounts.
 2. A bank administrator should be able to promote other users to administrators.
-3. A bank customer should be able to add authorized users to their bank accounts.
-4. A bank customer should be able to view a list of all their active bank accounts.
-5. A bank customer should be able to select a bank account from their active bank accounts.
-6. A bank customer should be able to transfer money between their existing bank accounts.
-7. A bank customer should be able to rename any of their existing bank accounts.
-8. A bank customer should be able to view their combined balance across all their bank accounts.
+3. A bank customer should be able to view a list of all their active bank accounts.
+4. A bank customer should be able to transfer money between their existing bank accounts.
+5. A bank customer should be able to rename any of their existing bank accounts.
+6. A bank customer should be able to view their total balance across all their bank accounts.
 
-## What user stories do you intend to complete next iteration?
 
-1. A bank customer should be able to set a savings goal for an existing bank account.
-2. A bank customer should be able to set a daily withdrawal limit for an account.
-3. A bank customer should be able to filter their transaction history by transaction type.
-4. A bank customer should be able to view the total amount deposited into an existing bank account.
-5. A bank customer should be able to view the total amount withdrawn from an existing bank account.
-6. A bank administrator should be able to freeze an existing bank account.
-7. A bank administrator should be able to unfreeze a frozen bank account.
+## Iteration 3 User Stories
+
+1. An admin should be able to add time based fees to users with attached fee reasoning that shows in transaction history.
+2. A bank customer should be able to take out a loan with time based interest fees.
+3. A bank administrator should be able to view all user accounts and their respective bank accounts list.
+4. A bank customer should be able to create joint bank accounts shared with another customer of the app.
+5. A bank customer should be able to log in to, log out of, and create password protected accounts from a dedicated login menu
+6. A bank customer should be able to change their password by verifying their current password.
+7. A bank administrator should be able to freeze/unfreeze an existing bank account.
+8. A bank customer should be able to set a daily withdrawal limit for an account.
+
+
 
 ## Is there anything that you implemented but doesn't currently work?
 
